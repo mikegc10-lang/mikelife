@@ -117,7 +117,7 @@ V.marea=()=>{
   const av=m.id.filter(i=>mOn[i.id]&&i.av).map(i=>i.av).join(' '),pr=m.id.filter(i=>mOn[i.id]&&i.mio);
   return `<div id="mc"><div class="b" style="font-size:17px" id="mq"></div><h1 class="sal" id="ms"></h1><p id="mf" style="font-size:15px;min-height:42px;margin-top:4px"></p></div><div id="ola"><svg role="img" aria-label="Tu dinero día por día, las próximas cuatro semanas" viewBox="0 0 390 270"><path id="oa" fill="#5B2FA6"/><path id="ob" fill="#3C1C72"/><g id="og"></g></svg><input type="range" min="0" max="28" value="${mD}" aria-label="Elige el día"></div>
   <div class="fon"><div id="mr"></div><section><h2>¿Y si…?</h2><div class="ch2">${m.id.map(i=>`<button data-a="ysi" data-k="${i.id}" class="${mOn[i.id]?'on':''}" aria-pressed="${!!mOn[i.id]}">${esc(i.n)}</button>`).join('')}<button class="mas" data-a="ysiN">Otra idea</button></div><p id="mb" style="margin-top:12px;color:#D9CCFF"></p>${av?`<p style="margin-top:6px;color:#FFC7A8">${av}</p>`:''}${pr.map(i=>`<div class="links" style="margin-top:10px"><button data-a="ysiSi" data-k="${i.id}">Sí lo hago, agendar</button><button data-a="ysiE" data-k="${i.id}">Editar</button></div>`).join('')}</section>
-  ${fa.length?`<section><h2>Para que sea exacto falta</h2>${fa.slice(0,6).map(([t,a,x])=>`<button class="fal" data-a="${a}" ${x}><i></i>${esc(t)}</button>`).join('')}</section>`:'<p style="color:#8FE0B8">Ya tengo todo lo necesario para que sea exacto.</p>'}<div class="links"><a href="#dinero">Detalle de dinero</a><a href="#tarjetas">Tarjetas</a></div></div>`;
+  ${fa.length?`<section><h2>Para que sea exacto falta</h2>${fa.slice(0,6).map(([t,a,x])=>`<button class="fal" data-a="${a}" ${x}><i></i>${esc(t)}</button>`).join('')}</section>`:'<p style="color:#8FE0B8">Ya tengo todo lo necesario para que sea exacto.</p>'}<div class="links"><a href="#dinero" style="background:#C9B3FF;color:#25123F;border-color:#C9B3FF">Control de dinero</a><a href="#ahorro">Ahorrar</a></div></div>`;
 };
 let mN=null;
 function marPinta(){
@@ -186,7 +186,7 @@ function datosMov(m,nuevo){ // lo que ese gasto te dice
     const ot=todos('mov').filter(x=>x.type==='gasto'&&x.id!==m.id),ig=ot.filter(x=>nz(x.note)&&nz(x.note)===nz(m.note)&&(x.date<m.date||(x.date===m.date&&(x.hora||'')<=(m.hora||''))));
     if(!g&&ig.length>=2){const p=suma(ig,x=>x.amount)/ig.length,d=Math.round(m.amount-p);if(d)o.push(`${peso(Math.abs(d))} ${d>0?'más':'menos'} que tu promedio`)}
     const se=ot.filter(x=>x.cat===m.cat&&x.date>=mas(m.date,-6)&&(x.date<m.date||(x.date===m.date&&(x.hora||'')<=(m.hora||''))));if(!g&&se.length&&m.cat!=='otros')o.push(`${se.length+1}ª vez en 7 días, llevas ${peso(suma(se,x=>x.amount)+m.amount)}`);
-    if(horasT(m.amount))o.push(horasT(m.amount)+' h de trabajo');
+    const qp=nuevo&&quedaP(m,1);if(qp)o.push(qp);if(horasT(m.amount))o.push(horasT(m.amount)+' h de trabajo');
   }
   return o;
 }
@@ -194,7 +194,7 @@ function piezas(o){
   const p=[],h=hoy(),c=uno(o.cuenta),ult=+aj().km||0;
   if(o.modo==='gasto'||o.modo==='ingreso'){
     if(!o.monto)return [['Falta el monto','n']];p.push([(o.modo==='ingreso'?'+':'')+peso(o.monto),'n']);if(o.paga)p.push(['pago a '+uno(o.paga).n,'l']);else{if(o.n)p.push([o.n,'l']);if(nz(o.n)!==nz(cat(o.modo,o.cat).n))p.push([cat(o.modo,o.cat).n,'l'])}
-    if(c)p.push([(o.modo==='ingreso'?'a ':'de ')+c.n,'a']);else if(o.ctaT)p.push([o.ctaT,'a']);if(o.fecha&&o.fecha!==h)p.push([corta(o.fecha).toLowerCase(),'a']);if(o.km)p.push([kms(o.km)+' km','a']);datosMov(tMov(o),1).forEach(x=>p.push([x,'v']));
+    if(c)p.push([(o.modo==='ingreso'?'a ':'de ')+c.n,'a']);else if(o.ctaT)p.push([o.ctaT,'a']);if(o.fecha&&o.fecha!==h)p.push([corta(o.fecha).toLowerCase(),'a']);if(o.km)p.push([kms(o.km)+' km','a']);datosMov(tMov(o),1).forEach(x=>p.push([x,/^te pasas/.test(x)?'n':'v']));
   }else if(o.modo==='pend'){p.push([o.n||o.txt,'l']);if(o.monto)p.push([peso(o.monto),'n']);p.push([o.fecha?corta(o.fecha).toLowerCase():'sin fecha','a']);if(o.fecha>h&&o.monto)p.push([peso(Math.ceil(o.monto/dif(h,o.fecha)))+' al día para juntarlo','v'])}
   else if(o.modo==='tiempo'){if(!o.horas||!o.proy)return [[o.proy?'Faltan las horas':'¿De qué proyecto?','n']];const r=uno(o.proy),t=horasP(o.proy)+o.horas;p.push([o.horas+' h','n'],[r.n,'l'],['llevas '+t.toFixed(1)+' h','v']);if(r.cobro)p.push([peso(r.cobro/t)+' por hora','v'])}
   else if(o.modo==='km'){if(!o.km)return [['Faltan los km','n']];p.push([kms(o.km)+' km','n']);if(ult&&o.km>ult)p.push(['+'+kms(o.km-ult)+' desde la última vez','v']);const v=kmDia();if(v)p.push([Math.round(v)+' km al día','v'])}
@@ -265,9 +265,3 @@ let sw=null;
 document.addEventListener('touchstart',e=>{const t=e.target;sw=e.touches.length===1&&!t.closest('input,dialog,.modo,.chips')&&(t.closest('#map,#pan,.oh')||t.closest('#mc'))?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw[0],dy=e.changedTouches[0].clientY-sw[1];sw=null;if(Math.abs(dx)<70||Math.abs(dy)>50)return;const k=document.body.dataset.p;if(k==='orbita'&&dx<0)ir('marea');else if(k==='marea'&&dx>0)ir('orbita')},{passive:true});
 
-(async()=>{
-  try{await abrir()}catch(e){$('#v').innerHTML=vacio('Este navegador no deja guardar datos. Si estás en modo privado, abre la app en una ventana normal.');return}
-  pinta();nube();let d0=hoy();setInterval(()=>{if(hoy()!==d0){d0=hoy();D.alCambiar()}},6e4);
-  try{navigator.storage?.persist?.()}catch(e){}
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-})();

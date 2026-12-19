@@ -159,3 +159,16 @@ body[data-p=ticket] main{gap:12px}
 .links{display:flex;gap:8px}.links>*{flex:1;min-height:46px;border-radius:12px;border:1.5px solid #5A5062;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;color:#F1EAFF;cursor:pointer}
 .med{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:#25123F;color:#F1EAFF;border-radius:18px;padding:16px}.med b{display:block;font-size:21px;letter-spacing:-.02em;line-height:1.15}.med span{font-size:13px;color:#D9CCFF;display:block;line-height:1.25}
 #tf input::placeholder{color:#A99FB5}
+
+/* ---------- Control de dinero ---------- */
+.mos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.mo{border-radius:22px;padding:15px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;font-size:15px}.mo b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.05}.mo i{font-style:normal;font-size:13px;line-height:1.2;display:block;margin-top:2px}
+.k1{grid-column:span 4;background:#25123F;color:#F1EAFF;min-height:132px}.k1 b{font-size:40px}.k2{grid-column:span 2;background:#C9B3FF;color:#22113B}.k3{grid-column:span 3;background:#0F3B2E;color:#E4F6EC}.k4{grid-column:span 3;background:#FF9A6B;color:#2B1206}.k5{grid-column:span 4;background:#8FE0B8;color:#0F2E22}.k6{grid-column:span 2;background:#F7D774;color:#33270A}
+.k2,.k6{padding:13px 11px;font-size:14px}.k2 b,.k6 b{font-size:24px}
+.ch3{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch3.cl{margin-top:0}.ch3 button{min-height:44px;border-radius:22px;border:1.5px solid #25123F;padding:0 14px;font-size:14px;font-weight:600;color:#25123F}.ch3 .on{background:#25123F;color:#fff}
+.pre{position:relative;height:14px;border-radius:7px;background:var(--line);margin:9px 0 7px}.pre i{display:block;height:14px;border-radius:7px}.pre u{position:absolute;top:-4px;width:3px;height:22px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+main:not(:has(#map)) input.t{accent-color:var(--acc)}.rojo{color:var(--red)}
+.cam{position:relative;margin-left:auto}.cam em{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#FF9A6B;color:#2B1206;font-size:13px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.pap .top,.row .top{width:100%}
+.oh h1{flex:1}.oh{gap:8px}
+.tres{gap:8px;flex-wrap:wrap}.tres>*{flex:1 1 auto;padding:0 10px;font-size:14px}

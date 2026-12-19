@@ -1,5 +1,5 @@
-const CACHE='mikelife-2';
-const SHELL=['./','./index.html','./estilo.css','./supabase.js','./datos.js','./app.js','./vivo.js','./titulo.woff2','./mono.woff2','./mono5.woff2','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const CACHE='mikelife-3';
+const SHELL=['./','./index.html','./estilo.css','./supabase.js','./datos.js','./app.js','./vivo.js','./control.js','./titulo.woff2','./mono.woff2','./mono5.woff2','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&/^(mikelife|mis-proyectos)/.test(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 /* Primero lo guardado: abre al instante aunque no haya señal. Cada versión nueva cambia CACHE. */
