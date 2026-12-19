@@ -11,12 +11,41 @@ async function abrir(){
   r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('reg',{keyPath:'id'});d.createObjectStore('files',{keyPath:'id'});d.createObjectStore('meta')};
   D.db=await rq(r);
   for(const x of await rq(tx('reg').getAll()))D.m.set(x.id,x);
+  J.lista=await rq(tx('meta').get('cambios'))||[];
+  if(D.m.size&&!await rq(tx('meta').get('antes-v5')))await rq(tx('meta','readwrite').put([...D.m.values()],'antes-v5'));
 }
 const meta=k=>rq(tx('meta').get(k)),setMeta=(k,v)=>rq(tx('meta','readwrite').put(v,k));
 const uno=id=>{const r=D.m.get(id);return r&&!r.borrado?{...r.datos,id}:null};
 const todos=tipo=>{const o=[];for(const r of D.m.values())if(r.tipo===tipo&&!r.borrado)o.push({...r.datos,id:r.id});return o};
+/* Historial: cada cambio se puede deshacer */
+const J={lote:null,lista:[],no:0};
+const NOJ=new Set(['visto','nosub']);
+function anotaJ(r){
+  if(J.no||NOJ.has(r.tipo))return;const v=D.m.get(r.id);
+  if(!J.lote){J.lote={id:uid(),t:Date.now(),ant:{},des:{}};setTimeout(cierraJ,0)}
+  if(!(r.id in J.lote.ant))J.lote.ant[r.id]=v?{...v}:null;J.lote.des[r.id]={e:r.editado,s:r.datos?.saldo};
+}
+function cierraJ(){
+  const l=J.lote;J.lote=null;if(!l)return;const ids=Object.keys(l.ant),u=J.lista[J.lista.length-1],r=D.m.get(ids[0]);
+  l.n=nombreJ(l);
+  if(ids.length===1&&u&&['diario','nota','ajustes'].includes(r?.tipo)&&Object.keys(u.ant).join()===ids[0]&&l.t-u.t<12e4){u.des=l.des;u.t=l.t}else J.lista.push(l);
+  J.lista=J.lista.slice(-60);setMeta('cambios',J.lista).catch(()=>{});if(!l.dicho&&l.ver)avisaJ(l);
+}
+function nombreJ(l){
+  const NT={mov:'Movimiento',pend:'Pendiente',cuenta:'Cuenta o deuda',proyecto:'Proyecto',persona:'Persona',encuentro:'Contacto',tiempo:'Tiempo',km:'Kilómetros',diario:'Diario',ajustes:'Ajustes',presu:'Límite',comp:'Comprobante',comparo:'Comparación',esc:'Plan de ahorro',dia:'Tipo de día',area:'Área',cat:'Categoría',nota:'Nota',ysi:'Idea',semana:'Plan social'},ks=Object.keys(l.ant),o=['mov','pend','proyecto','persona','encuentro','cuenta'];
+  const k=ks.sort((a,b)=>{const p=x=>{const i=o.indexOf(D.m.get(x)?.tipo);return i<0?9:i};return p(a)-p(b)})[0],r=D.m.get(k),q=r?.datos||{},ant=l.ant[k];
+  l.ver=['mov','pend','proyecto','persona','encuentro','cuenta','tiempo','km'].includes(r?.tipo);
+  return{q:(NT[r?.tipo]||'Cambio')+(q.n||q.note?': '+(q.n||q.note):''),v:r?.borrado?'Borraste':!ant||ant.borrado?'Agregaste':q.done&&!ant.datos.done?'Marcaste hecho':'Cambiaste',m:q.amount||'',k:ks.length};
+}
+function deshacer(id){
+  const i=J.lista.findIndex(x=>x.id===id),l=J.lista[i];if(!l)return false;J.no=1;
+  for(const k in l.ant){const a=l.ant[k],c=D.m.get(k),d=l.des[k];if(!c)continue;
+    if(a&&c.tipo==='cuenta'&&c.editado!==d.e&&!c.borrado&&d.s!==undefined){const s=Math.round(((+c.datos.saldo||0)+(+a.datos.saldo||0)-(+d.s||0))*100)/100;escribir({...c,datos:{...c.datos,saldo:s},editado:Math.max(Date.now(),c.editado+1),sucio:1})}
+    else escribir({...(a||{...c,borrado:true}),editado:Math.max(Date.now(),c.editado+1),sucio:1})}
+  J.no=0;J.lista.splice(i,1);setMeta('cambios',J.lista).catch(()=>{});return true;
+}
 function escribir(r){
-  D.m.set(r.id,r);
+  anotaJ(r);D.m.set(r.id,r);
   rq(tx('reg','readwrite').put(r)).catch(()=>toast('No se pudo guardar. Revisa el espacio del teléfono.'));
   clearTimeout(escribir.t);escribir.t=setTimeout(sync,1500);
 }

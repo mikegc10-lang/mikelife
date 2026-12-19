@@ -21,10 +21,10 @@ function fechaKm(p){
   if(p.tipo!=='servicio'||!p.km)return '';const v=kmDia(),l=lecturas().pop();if(!v||!l)return '';
   const f=mas(l.d,Math.ceil((p.km-l.k)/v));return f<hoy()?hoy():f;
 }
-function carga(m){ // rendimiento contra la carga anterior
-  if(!+m.litros)return null;const o={pl:m.amount/m.litros};
-  const a=todos('mov').filter(x=>x.id!==m.id&&+x.litros&&+x.km&&+m.km&&+x.km<+m.km).sort((x,y)=>y.km-x.km)[0];
-  if(a){const d=m.km-a.km;o.kml=d/m.litros;o.ckm=m.amount/d;o.d=d}return o;
+function carga(m){ // rendimiento contra la carga anterior. Sin litros, los calculo con el precio por litro
+  if(m.cat!=='gasolina'&&!+m.litros)return null;const li=+m.litros||(+m.precioL?m.amount/m.precioL:0),o={li,est:!+m.litros&&li>0};if(li)o.pl=m.amount/li;
+  const a=+m.km?todos('mov').filter(x=>x.id!==m.id&&(x.cat==='gasolina'||+x.litros)&&+x.km&&+x.km<+m.km).sort((x,y)=>y.km-x.km)[0]:null;
+  if(a){o.d=m.km-a.km;if(m.lleno!==false){o.ckm=m.amount/o.d;if(li)o.kml=o.d/li}}return li||o.d?o:null;
 }
 function gastoDia(){ // lo que gastas en un día normal: lo real o lo que estimaste, lo mayor por categoría
   const h=hoy(),cr=new Set(todos('cuenta').filter(c=>c.tipo==='credito').map(c=>c.id)),o={},e=estima(1);
@@ -59,56 +59,6 @@ function faltan(){
   if(todos('pend').some(p=>p.area==='carro')&&!kmDia())o.push(['Los km de tu carro en dos fechas distintas','km','']);
   return o;
 }
-
-/* ---------- Órbita ---------- */
-let oT=0,oSel='',oAng={},oL=[];
-const PLC={dinero:'#FF9A6B',carro:'#FFC7A8',proyectos:'#8FE0B8',trabajo:'#A9C9FF',amigos:'#F7D774',planes:'#E3D6FF'};
-const faltaD=q=>q<0?(q===-1?'venció ayer':`venció hace ${-q} días`):q===0?'es hoy':q===1?'falta 1 día':`faltan ${q} días`;
-const nomC=p=>{const w=String(p.sub||p.n).replace(/^(pagar|comprar|entregar|llevar|hacer|renovar|agendar)\s+(el |la |los |las |un |una )?/i,'').split(/\s+/);let o=w[0].length>10?w[0].slice(0,8)+'…':w[0];if(w[1]&&w[1].length>2&&w[1].length<=9&&!/^(del|con|para|por|los|las)$/i.test(w[1]))o+=' '+w[1];return cap(o)};
-const letraC=(t,s)=>Math.max(10.5,Math.min(13,s*.88/(Math.max(...t.split(' ').map(x=>x.length))*.56)));
-V.orbita=()=>{
-  const ps=pendientes(),cerca=ps.filter(p=>p.date&&p.d<=45).sort((a,b)=>a.d-b.d||(b.amount||0)-(a.amount||0));oL=cerca.slice(0,11);
-  const x=oL.find(p=>p.ref===oSel)||oL.find(p=>!p.snooze||p.snooze<=hoy())||oL[0];oSel=x?x.ref:'';oT=Math.min(oT,45);const fuera=ps.length-oL.length,v=viejos();
-  return `<div class="oh"><h1 id="ot"></h1><a class="ib" href="#areas" aria-label="Áreas y ajustes">${ic('areas')}</a></div>
-  <div id="map"><svg aria-hidden="true" viewBox="0 0 390 372"><circle cx="195" cy="186" r="182" fill="#124837"/><circle cx="195" cy="186" r="116" fill="#175843"/><circle cx="195" cy="186" r="70" fill="#1E6C52"/></svg><div id="sol"><b></b><span></span></div>
-  ${oL.map((p,i)=>`<button class="pl" data-a="planeta" data-r="${p.ref}" aria-label="${esc(p.entrega||p.n)}, ${faltaD(p.d)}" style="background:${PLC[p.area]||'#E4F6EC'}">${esc(nomC(p))}</button>`).join('')}</div>
-  ${oL.length?`<div><label for="ort" class="b" id="oe" style="font-size:14px"></label><input class="t" id="ort" type="range" min="0" max="45" value="${oT}"><p style="font-size:13px;color:#B9DCC9">Más cerca del centro, más pronto. Más grande, más pesa.</p></div><div class="pan" id="pan"></div>`
-   :`<div class="pan"><div><div class="n">${ps.length?'Nada con fecha cerca':'Tu cielo está vacío'}</div><p style="margin-top:4px">${ps.length?'Ponle fecha a un pendiente para verlo girar.':'Agrega un pago o un pendiente con fecha y lo verás acercarse día con día.'}</p></div>${v.map(z=>`<button class="btn p" data-a="traer" data-k="${z.k}">Pasar ${esc(z.t)}</button>`).join('')}<div class="acc"><button data-a="pend">Agregar el primero</button><button data-a="irTicket">Escribirlo</button></div></div>`}
-  <div class="links" style="margin-top:6px"><a href="#prioridad" style="border-color:#2F7A60">Ver como lista${fuera>0?` (${fuera} más)`:''}</a><button data-a="pend" style="border-color:#2F7A60">${ic('mas','#E4F6EC',18)}Agregar</button></div>`;
-};
-function datosP(p,q){
-  const k=p.ref.split(':')[0],id=p.ref.split(/:(.*)/s)[1],o=[];let txt='';
-  if(k==='card'){const c=uno(id),i=interes(c),m=mesesPago(c);txt=c.tasa?(m===Infinity?`Con ${peso(c.pago)} al mes no terminas nunca: se va en intereses.`:m>1?`Pagando ${peso(c.pago)} al mes terminas en ${m} meses.`:'Con este pago la dejas en ceros.'):'Agrega la tasa de interés y te digo cuánto te cuesta esta deuda.';
-    o.push([peso(+c.saldo||0),'debes hoy']);if(i)o.push([peso(i),'de interés al mes']);o.push(horasT(i||p.amount)?[horasT(i||p.amount)+' h',i?'de trabajo en interés':'de tu trabajo']:[peso(p.amount),'este pago'])}
-  else if(k==='proy'){const r=uno(id),f=r.tasks.filter(t=>!t.done).length,h=horasP(id);txt=`Sigue: ${esc(p.n)}. `+(q>0&&f?f>q?`Te tocan ${(f/q).toFixed(1)} tareas al día para llegar.`:`Con una tarea cada ${Math.floor(q/f)===1?'día':Math.floor(q/f)+' días'} llegas.`:'');
-    o.push([f,f===1?'tarea falta':'tareas faltan'],[h?h.toFixed(1)+' h':'0 h','llevas invertidas']);o.push(r.cobro?[h?peso(r.cobro/h):peso(r.cobro),h?'por hora, hasta hoy':'por cobrar']:[r.tasks.length-f+' de '+r.tasks.length,'hechas'])}
-  else{
-    const y={semanal:52,catorcenal:26,mensual:12,bimestral:6,semestral:2,anual:1}[p.repeat]||0;
-    if(p.kmf!==null&&p.kmf!==undefined){const v=kmDia();txt=p.est?`A tu ritmo llegas a los ${kms(p.km)} km el ${fecha(p.date,{day:'numeric',month:'long'}).toLowerCase()}.`:`Toca a los ${kms(p.km)} km.`;o.push([kms(Math.max(0,p.kmf)),'km faltan'],v?[Math.round(v),'km haces al día']:[kms(aj().km),'km hoy']);if(p.amount)o.push([peso(p.amount),'costará'])}
-    else if(p.tipo==='cobro'){txt='Dinero que te deben.';o.push([peso(p.amount||0),'por cobrar'],[Math.max(0,q),q===1?'día':'días'])}
-    else if(p.amount){o.push([peso(p.amount),y?'cada vez':'a pagar']);if(y>1){o.push([peso(p.amount*y),'al año']);txt='Se repite '+REP[p.repeat].toLowerCase()+'.'}else if(p.d>1){o.push([peso(Math.ceil(p.amount/p.d)),'al día desde hoy']);txt='Si apartas un poco diario, ni lo sientes.'}if(horasT(p.amount))o.push([horasT(p.amount)+' h','de tu trabajo']);if(p.quedan)o.push([p.quedan,'pagos faltan'])}
-    if(p.pos)o.push([p.pos+(p.pos===1?' vez':' veces'),'lo has pospuesto']);if(!o.length)o.push([Math.max(0,q),q===1?'día':'días'],[esc(area(p.area).n),'área']);
-    if(p.note)txt=esc(p.note).slice(0,120);
-  }
-  return{txt,o:o.slice(0,3)};
-}
-function orbPinta(suave){
-  const m=$('#map');if(!m)return;const W=m.clientWidth,k=W/390,cx=195,cy=186,N=oL.length;
-  const a=oL.map((p,i)=>{const q=p.d-oT,viva=oT===0||q>=0,s=Math.min(86,58+Math.sqrt(p.amount||(p.tipo==='entrega'?uno(p.ref.slice(5))?.cobro:0)||0)*.34+(p.imp?6:0)),rm=37+s/2,R=182-s/2;
-    if(oAng[p.ref]===undefined)oAng[p.ref]=i*2.399+.6;return{p,q,viva,s,r:viva?rm+(R-rm)*Math.sqrt(Math.min(Math.max(q,0),45)/45):0,g:oAng[p.ref]}}),vs=a.filter(x=>x.viva);
-  for(let n=0;n<220;n++){let mal=0;for(let i=0;i<vs.length;i++)for(let j=i+1;j<vs.length;j++){const u=vs[i],v=vs[j],dx=u.r*Math.cos(u.g)-v.r*Math.cos(v.g),dy=u.r*Math.sin(u.g)-v.r*Math.sin(v.g);
-      if(dx*dx+dy*dy<((u.s+v.s)/2+3)**2){mal=1;let dg=Math.atan2(Math.sin(v.g-u.g),Math.cos(v.g-u.g));const z=dg>=0?1:-1;u.g-=.03*z;v.g+=.03*z;if(n>70){const w=v.q>=u.q?v:u;w.r=Math.min(182-w.s/2,w.r+1.2)}}}if(!mal)break}
-  for(const x of a){oAng[x.p.ref]=x.g;const e=$(`.pl[data-r="${x.p.ref}"]`);e.style.width=e.style.height=x.s*k+'px';e.style.fontSize=letraC(e.textContent,x.s)*k+'px';e.style.transform=`translate(${(cx+x.r*Math.cos(x.g)-x.s/2)*k}px,${(cy+x.r*Math.sin(x.g)-x.s/2)*k}px)`;e.style.opacity=x.viva?1:0;e.style.pointerEvents=x.viva?'':'none';e.tabIndex=x.viva?0:-1;e.classList.toggle('on',x.p.ref===oSel);e.classList.toggle('late',x.viva&&x.q<=0)}
-  if(vs.length&&!vs.some(x=>x.p.ref===oSel)){oSel=vs.reduce((u,v)=>v.q<u.q?v:u).p.ref;$$('.pl').forEach(e=>e.classList.toggle('on',e.dataset.r===oSel))}
-  const f=mas(hoy(),oT),c=vs.filter(x=>x.q<=2).length,ve=vs.filter(x=>x.q<0).length;
-  $('#sol b').textContent=+f.slice(8);$('#sol span').textContent=aD(f).toLocaleDateString('es-MX',{month:'short'});
-  $('#ot').textContent=ve?(ve===1?'1 cosa ya se te pasó':ve+' cosas ya se te pasaron'):c?(c===1?'1 cosa te está cayendo encima':c+' cosas te están cayendo encima'):vs.length?'Todo a buena distancia':'Cielo despejado';
-  const l=$('#oe');if(l)l.textContent='Adelanta el tiempo: '+(oT?fecha(f,{weekday:'short',day:'numeric',month:'short'}).toLowerCase():'hoy');
-  const pn=$('#pan'),p=oL.find(y=>y.ref===oSel);if(!pn||!p)return;const q=p.d-oT,d=datosP(p,q);
-  pn.innerHTML=`<div><div class="top" style="align-items:baseline"><span class="n">${esc(p.entrega||p.n)}</span><span class="b" style="font-size:14px;white-space:nowrap">${oT&&q<0?'ya pasó':faltaD(q)}</span></div>${d.txt?`<div style="font-size:15px;margin-top:4px">${d.txt}</div>`:''}</div><div class="tri">${d.o.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div><div class="acc"><button data-a="hecho" data-r="${p.ref}">${p.tipo==='cobro'?'Ya me pagaron':p.amount?'Ya pagué':p.tipo==='entrega'?'Terminé la tarea':'Hecho'}</button><button data-a="luego" data-r="${p.ref}">Luego</button><button data-a="abrir" data-r="${p.ref}">Editar</button></div>`;
-}
-H.orbita=()=>{orbPinta();const r=$('#ort');if(r)r.oninput=()=>{oT=+r.value;orbPinta(1)}};
-addEventListener('resize',()=>orbPinta());
 
 /* ---------- Marea ---------- */
 let mD=0,mOn={};
@@ -155,7 +105,7 @@ function entiende(t,modo){
   else if(m=saca(new RegExp('\\b(?:el |este |proximo )*('+DSEM.join('|')+')( pasado)?\\b'))){const q=(DSEM.indexOf(m[1])-aD(h).getDay()+7)%7;o.fecha=mas(h,pas||m[2]?(q?q-7:(m[2]?-7:0)):q||7)}
   else if((m=saca(new RegExp('\\b(?:el )?(\\d{1,2}) (?:de )?('+MES3.join('|')+')[a-z]*\\b')))||(m=saca(/\bel (?:dia )?(\d{1,2})\b(?! ?(?:km|l|h|pesos|mil))/))){const y=+h.slice(0,4),M=m[2]?MES3.indexOf(m[2]):+h.slice(5,7)-1,q=+m[1];if(q>=1&&q<=31){let d=new Date(y,M,q,12);if(pas&&ymd(d)>h)m[2]?d=new Date(y-1,M,q,12):d=new Date(y,M-1,q,12);if(!pas&&ymd(d)<h&&(fut||inf||dif(ymd(d),h)>10))m[2]?d=new Date(y+1,M,q,12):d=new Date(y,M+1,q,12);o.fecha=ymd(d)}}
   if(m=saca(/(\d[\d.,]*) ?(?:kms?|kilometros?)\b/))o.km=n(m[1],1);
-  if(m=saca(/(\d[\d.,]*) ?(?:l|lts?|litros?)\b/))o.litros=n(m[1]);
+  if(m=saca(/(\d[\d.,]*) ?(?:l|lts?|litros?)\b/))o.litros=n(m[1]);if(saca(/\b(tanque lleno|lleno el tanque|llene el tanque|llene tanque|tanque)\b/))o.lleno=true;
   if(m=saca(/(\d[\d.,]*) ?(?:h|hrs?|horas?)\b(?: y media\b)?/))o.horas=n(m[1])+(/media/.test(m[0])?.5:0);
   const su=/\bdormi|\bsueno\b/.test(b);if(su&&!o.horas&&(m=saca(/\b(\d{1,2}(?:[.,]\d)?)\b/)))o.horas=n(m[1]);
   if(m=saca(/\$ ?(\d[\d.,]*) ?(mil\b|k\b)?/)||saca(/\b(\d[\d.,]*) ?(mil\b|k\b)?(?: pesos)?/))o.monto=n(m[1],/\.\d{3}$/.test(m[1]))*(m[2]?1000:1);
@@ -176,15 +126,15 @@ function entiende(t,modo){
   if(o.modo==='nec')o.n=o.n.replace(/\s*\b(al mes|cada mes|mensual(es)?|por mes|a la semana|por semana|cada semana|semanal(es)?|por catorcena|cada catorcena|a la catorcena)\b/gi,'').trim();if(o.modo==='deuda')o.n=o.n.replace(/\b(le|les|deuda|de|a|con|del)\b/gi,' ').replace(/\s+/g,' ').trim()||(cu?cu.n:'');
   if(o.modo==='nec')o.cat=/renta/.test(todo)?'casa':(DIC.find(([,r])=>r.test(todo))||['casa'])[0];
   if(o.modo==='gasto'){const v=nz(o.n),ant=v&&todos('mov').filter(x=>x.type==='gasto'&&nz(x.note)===v).sort((x,y)=>y.date.localeCompare(x.date))[0];
-    o.cat=o.paga?'pago-tarjeta':o.litros?'gasolina':ant?ant.cat:(cats('gasto').find(c=>/^c/.test(c.k)&&nz(c.n)&&todo.includes(nz(c.n)))||{}).k||(DIC.find(([,r])=>r.test(todo))||['otros'])[0]}
+    o.cat=o.paga?'pago-tarjeta':o.litros||o.lleno?'gasolina':ant?ant.cat:(cats('gasto').find(c=>/^c/.test(c.k)&&nz(c.n)&&todo.includes(nz(c.n)))||{}).k||(DIC.find(([,r])=>r.test(todo))||['otros'])[0]}
   if(o.modo==='ingreso')o.cat=/comision/.test(todo)?'comisiones':/sueldo|nomina|catorcena|quincena/.test(todo)?'sueldo':/regal/.test(todo)?'regalo':o.proy?'freelance':'otros_in';
   return o;
 }
-const tMov=o=>({type:o.modo,amount:o.monto,cat:o.cat,area:cat(o.modo,o.cat).ar||(o.proy?'proyectos':'dinero'),note:o.n?cap(o.n):'',date:o.fecha&&o.fecha<=hoy()?o.fecha:hoy(),hora:!o.fecha||o.fecha===hoy()?ahora():'',cuenta:o.cuenta||'',paga:o.paga||'',litros:o.litros||'',km:o.km||'',fotos:tFot});
+const tMov=o=>({type:o.modo,amount:o.monto,cat:o.cat,area:cat(o.modo,o.cat).ar||(o.proy?'proyectos':'dinero'),note:o.n?cap(o.n):'',date:o.fecha&&o.fecha<=hoy()?o.fecha:hoy(),hora:!o.fecha||o.fecha===hoy()?ahora():'',cuenta:o.cuenta||'',paga:o.paga||'',litros:o.litros||'',...(o.lleno||o.litros||o.cat==='gasolina'?{lleno:true,precioL:o.litros?'':aj().precioL||''}:{}),km:o.km||'',fotos:tFot});
 const CP={n:'#FF9A6B',l:'#C9B3FF',a:'#F7D774',v:'#8FE0B8'};
 function datosMov(m,nuevo){ // lo que ese gasto te dice
   const o=[],g=carga(m);
-  if(g){o.push(`$${g.pl.toFixed(2)} por litro`);if(g.kml)o.push(`${g.kml.toFixed(1)} km por litro`,`$${g.ckm.toFixed(2)} por km`)}
+  if(g){if(g.pl)o.push(`$${g.pl.toFixed(2)} por litro`);if(g.kml)o.push(`${g.est?'cerca de ':''}${g.kml.toFixed(1)} km por litro`);if(g.ckm)o.push(`$${g.ckm.toFixed(2)} por km`)}
   if(m.paga){const c=uno(m.paga);if(c&&nuevo)o.push(`debes ${peso((+c.saldo||0)-m.amount)}`);if(c?.tasa)o.push(`te ahorras ${peso(Math.round(m.amount*c.tasa/1200))} de interés al mes`)}
   else if(m.type==='gasto'){
     const ot=todos('mov').filter(x=>x.type==='gasto'&&x.id!==m.id),ig=ot.filter(x=>nz(x.note)&&nz(x.note)===nz(m.note)&&(x.date<m.date||(x.date===m.date&&(x.hora||'')<=(m.hora||''))));
@@ -225,31 +175,7 @@ function imprime(){
   else{const f=o.fecha&&o.fecha<h?o.fecha:h,d=uno('diario-'+f)||{};diarioC(f,{...(o.animo?{mood:o.animo}:{}),...(o.sueno?{sueno:o.sueno}:{}),text:[d.text,o.txt].filter(Boolean).join('\n'),fotos:[...(d.fotos||[]),...tFot]});tF=f===h?'':f}
   tTx='';tMo='';tFot=[];tSale=1;pinta();
 }
-V.ticket=()=>{
-  const h=hoy(),f=tF||h,mv=todos('mov').filter(m=>m.date===f),d=uno('diario-'+f),li=[],zz=['0 0','100% 0'];
-  for(const m of mv)li.push({h:m.hora||'',n:m.note||cat(m.type,m.cat).n,v:(m.type==='ingreso'?'+':'')+peso(m.amount),s:[cat(m.type,m.cat).n,...datosMov(m)].slice(0,4).join(' · '),at:`data-a="mov" data-k="${m.id}"`,ph:m.fotos?.length});
-  for(const t of todos('tiempo'))if(t.date===f)li.push({h:t.hora||'',n:uno(t.proy)?.n||'Proyecto',v:t.h+' h',s:'Tiempo de proyecto',at:`data-a="tiempo" data-k="${t.id}"`});
-  for(const k of todos('km'))if(k.date===f)li.push({h:k.hora||'',n:'Tablero',v:kms(k.km)+' km',s:'Lectura del carro',at:`data-a="kmE" data-k="${k.id}"`});
-  for(const p of todos('pend'))if(p.creado===f)li.push({h:'',n:p.n,v:p.amount?peso(p.amount):'',s:p.done?'Hecho':'Pendiente'+(p.date?' para '+corta(p.date).toLowerCase():''),at:`data-a="abrir" data-r="${p.id}"`});
-  li.sort((a,b)=>b.h.localeCompare(a.h));if(d)li.push({h:'',n:'Mi día',v:d.mood?MOOD[d.mood][0]:'',s:[d.sueno&&`dormí ${d.sueno} h`,d.audios?.length&&`${d.audios.length} audio`,d.text&&d.text.replace(/\s+/g,' ').slice(0,90)].filter(Boolean).join(' · '),at:`data-a="verDia" data-d="${f}"`});
-  const g=suma(mv.filter(m=>m.type==='gasto'),m=>m.amount),cs=todos('cuenta').filter(c=>c.tipo!=='credito'&&c.saldo!==''&&c.saldo!==undefined),ten=suma(cs,c=>c.saldo),pr=gastoDia(),sale=tSale;tSale=0;
-  for(let i=28;i>=0;i--)zz.push((i/28*100).toFixed(1)+'% '+(i%2?'100%':'calc(100% - 11px)'));
-  return `<label for="te" style="font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.05">Escríbelo como se lo dirías a alguien</label><form id="tf"><input id="te" value="${esc(tTx)}" autocomplete="off" enterkeyhint="done" placeholder="95 café"><button>Imprimir</button></form><div id="pz" aria-live="polite"></div><div class="modo" role="group" aria-label="Guardar como">${MODOS.map(([k,l])=>`<button data-a="modo" data-k="${k}">${l}</button>`).join('')}</div>
-  <div class="links"><label>${ic('foto','#F1EAFF',20)}Foto<input type="file" accept="image/*" multiple hidden data-tfoto></label><button data-a="grabar" data-d="${h}">${ic('mic','#F1EAFF',20)}Audio</button><button data-a="mas">Formularios</button></div>
-  <div class="ranura"></div><div class="cor"><div class="pap ${sale?'sale':''}" style="--z:${zz.join(',')}"><div class="top" style="align-items:flex-start"><h1>${fecha(f,{weekday:'long'})}<br>${fecha(f,{day:'numeric',month:'short'}).toLowerCase()}</h1><div class="fl"><button data-a="tDia" data-n="-1" aria-label="Día anterior">${ic('izq')}</button>${f<h?`<button data-a="tDia" data-n="1" aria-label="Día siguiente">${ic('der')}</button>`:''}</div></div><hr>${li.length?li.map(l=>`<button class="lin" ${l.at}><div><span>${l.h?l.h+' ':''}${esc(l.n)}${l.ph?' *':''}</span><span style="white-space:nowrap">${l.v}</span></div>${l.s?`<div class="d">${esc(l.s)}</div>`:''}</button>`).join(''):`<p style="padding:16px 0">${f===h?'Tu día todavía no tiene nada impreso.':'Ese día no registraste nada.'}</p>`}<hr><div class="lin" style="min-height:0"><div><span>Gastaste</span><span>${peso(g)}</span></div><div class="d">${[horasT(g)&&horasT(g)+' h de tu trabajo',pr&&g?(g>pr?peso(Math.round(g-pr))+' arriba':peso(Math.round(pr-g))+' abajo')+' de tu día normal':''].filter(Boolean).join(' · ')}</div></div>${f===h&&cs.length?`<div class="lin" style="min-height:0"><div><span>Te quedan</span><span>${peso(ten)}</span></div></div>`:''}${li.some(l=>l.ph)?'<p class="d" style="font-size:13px">* Con foto</p>':''}</div></div>`;
-};
-H.ticket=()=>{tkPinta();const i=$('#te');i.oninput=()=>{tTx=i.value;tkPinta()}};
-
-/* ---------- Datos medidos en Carro y Proyectos ---------- */
 const horasP=id=>suma(todos('tiempo').filter(t=>t.proy===id),t=>t.h);
-function datosCarro(){
-  const c=todos('mov').filter(m=>+m.litros&&+m.km).sort((a,b)=>b.km-a.km),k=kmDia(),u=c.map(carga).filter(x=>x.kml).slice(0,5),l=lecturas(),g=todos('mov').filter(m=>m.type==='gasto'&&m.area==='carro'&&l.length&&m.date>l[0].d),d=l.length>1?l[l.length-1].k-l[0].k:0;
-  if(!u.length&&!k)return `<div class="med" style="display:block"><div class="b">Todavía no puedo medir tu carro</div><span style="margin-top:4px">En cada carga escribe en Ticket: “520 gasolina 22.4 L 58760 km”. Desde la segunda te digo cuánto rinde y cuánto te cuesta cada km.</span></div>`;
-  return `<div class="med">${[[u.length?(suma(u,x=>x.kml)/u.length).toFixed(1):'–','km por litro'],[d&&g.length?'$'+(suma(g,m=>m.amount)/d).toFixed(2):'–','por km, con todo'],[k?Math.round(k):'–','km al día']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`;
-}
-function datosProy(p){
-  const h=horasP(p.id);return `<div class="med">${[[h.toFixed(1)+' h','invertidas'],[p.cobro?peso(+p.cobro):'–','por cobrar'],[p.cobro&&h?peso(p.cobro/h):'–','por hora']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div><button class="btn" data-a="tiempoN" data-k="${p.id}">${ic('reloj',A,20)}Anotar tiempo</button>`;
-}
 function fTiempo(id,proy){
   const v=id?uno(id):{proy,date:hoy()};formulario({t:'Tiempo de proyecto',v,campos:[['proy','Proyecto','sel',{op:todos('proyecto').map(p=>[p.id,p.n])}],[['h','Horas','n',{ph:'Ej. 1.5'}],['date','Fecha','date']]],guardar:o=>{if(!o.h)return 'Escribe las horas';if(!o.date)return 'Elige la fecha';poner('tiempo',{...v,...o},id||uid())},borrar:id&&(()=>quitar(id))});
 }
