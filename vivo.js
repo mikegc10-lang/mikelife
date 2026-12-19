@@ -26,10 +26,10 @@ function carga(m){ // rendimiento contra la carga anterior
   const a=todos('mov').filter(x=>x.id!==m.id&&+x.litros&&+x.km&&+m.km&&+x.km<+m.km).sort((x,y)=>y.km-x.km)[0];
   if(a){const d=m.km-a.km;o.kml=d/m.litros;o.ckm=m.amount/d;o.d=d}return o;
 }
-function gastoDia(){ // lo que gastas en un día normal, sin pagos fijos
-  const h=hoy(),cr=new Set(todos('cuenta').filter(c=>c.tipo==='credito').map(c=>c.id));
-  const m=todos('mov').filter(x=>x.type==='gasto'&&!x.fijo&&!['subs','deudas','pago-tarjeta'].includes(x.cat)&&!cr.has(x.cuenta)&&x.date>mas(h,-28)&&x.date<=h);
-  if(m.length<3)return 0;const n=dif(m.reduce((a,x)=>x.date<a?x.date:a,h),h)+1;return n<3?0:suma(m,x=>x.amount)/n;
+function gastoDia(){ // lo que gastas en un día normal: lo real o lo que estimaste, lo mayor por categoría
+  const h=hoy(),cr=new Set(todos('cuenta').filter(c=>c.tipo==='credito').map(c=>c.id)),o={},e=estima(1);
+  const m=todos('mov').filter(x=>x.type==='gasto'&&!x.fijo&&!['subs','deudas','pago-tarjeta','ahorro'].includes(x.cat)&&!cr.has(x.cuenta)&&x.date>mas(h,-28)&&x.date<=h),n=m.length<3?0:dif(m.reduce((a,x)=>x.date<a?x.date:a,h),h)+1;
+  if(n>=3)for(const x of m)o[x.cat]=(o[x.cat]||0)+x.amount/n;for(const k in e)o[k]=Math.max(o[k]||0,e[k]/30.4);return suma(Object.values(o),x=>x);
 }
 function marea(on={}){
   const h=hoy(),a=aj(),N=28,ev=[],cs=todos('cuenta').filter(c=>c.tipo!=='credito'&&c.saldo!==''&&c.saldo!==undefined),dia=gastoDia();
@@ -52,8 +52,9 @@ function faltan(){
   else for(const c of cs)if(c.tipo!=='credito'&&(c.saldo===''||c.saldo===undefined))o.push(['Cuánto tienes en '+c.n,'cuenta',`data-k="${c.id}"`]);
   if(!a.pago||!a.sueldo)o.push(['Tu día de pago y cuánto te llega','catorcena','']);
   if(!a.horasC)o.push(['Cuántas horas trabajas por catorcena','catorcena','']);
-  for(const c of cs)if(c.tipo==='credito'&&c.saldo>0&&!c.tasa)o.push(['La tasa de interés de '+c.n,'cuenta',`data-k="${c.id}"`]);
+  for(const c of cs)if(c.tipo==='credito'&&c.saldo>0&&!c.tasa&&c.int!=='no'&&c.clase!=='persona')o.push(['La tasa de interés de '+c.n,'deudaE',`data-k="${c.id}"`]);
   for(const p of todos('pend'))if(p.tipo==='sub'&&!p.done&&(!p.amount||!p.date))o.push(['Monto y fecha de '+p.n,'abrir',`data-r="${p.id}"`]);
+  if(!necP().length)o.push(['Tus gastos necesarios: renta, comida, servicios','ve','data-h="necesarios"']);
   if(!gastoDia())o.push(['Tres días de gastos, para saber tu promedio','irTicket','']);
   if(todos('pend').some(p=>p.area==='carro')&&!kmDia())o.push(['Los km de tu carro en dos fechas distintas','km','']);
   return o;
@@ -113,11 +114,11 @@ addEventListener('resize',()=>orbPinta());
 let mD=0,mOn={};
 V.marea=()=>{
   const m=marea(mOn),fa=faltan();
-  if(!m.hay)return `<div style="padding-bottom:22px"><h1 style="margin-bottom:8px">¿Cuánto tienes hoy?</h1><p>Suma lo de tus tarjetas de débito y tu efectivo. Con eso calculo cuánto vas a tener cada día.</p><form id="tengo" class="f" style="flex-direction:row;margin-top:16px"><input inputmode="decimal" placeholder="$0" aria-label="Cuánto tienes hoy" autocomplete="off" style="font-size:22px;font-weight:700"><button class="btn p">Empezar</button></form></div><div class="fon"><p>Después puedes separarlo por tarjeta en <a href="#tarjetas" style="color:#C9B3FF;text-decoration:underline">Tarjetas</a>.</p></div>`;
+  if(!m.hay)return `${atras('dinero','Mi dinero')}<div style="padding-bottom:22px"><h1 style="margin-bottom:8px">¿Cuánto tienes hoy?</h1><p>Suma lo de tus tarjetas de débito y tu efectivo. Con eso calculo cuánto vas a tener cada día.</p><form id="tengo" class="f" style="flex-direction:row;margin-top:16px"><input inputmode="decimal" placeholder="$0" aria-label="Cuánto tienes hoy" autocomplete="off" style="font-size:22px;font-weight:700"><button class="btn p">Empezar</button></form></div><div class="fon"><p>Después puedes separarlo por tarjeta en <a href="#tarjetas" style="color:#C9B3FF;text-decoration:underline">Tarjetas</a>.</p></div>`;
   const av=m.id.filter(i=>mOn[i.id]&&i.av).map(i=>i.av).join(' '),pr=m.id.filter(i=>mOn[i.id]&&i.mio);
-  return `<div id="mc"><div class="b" style="font-size:17px" id="mq"></div><h1 class="sal" id="ms"></h1><p id="mf" style="font-size:15px;min-height:42px;margin-top:4px"></p></div><div id="ola"><svg role="img" aria-label="Tu dinero día por día, las próximas cuatro semanas" viewBox="0 0 390 270"><path id="oa" fill="#5B2FA6"/><path id="ob" fill="#3C1C72"/><g id="og"></g></svg><input type="range" min="0" max="28" value="${mD}" aria-label="Elige el día"></div>
+  return `${atras('dinero','Mi dinero')}<p class="s" style="margin-bottom:12px">Arrastra el dedo sobre la gráfica para ver cuánto tendrás cada día. Verde es dinero que entra; naranja, pagos.</p><div id="mc"><div class="b" style="font-size:17px" id="mq"></div><h1 class="sal" id="ms"></h1><p id="mf" style="font-size:15px;min-height:42px;margin-top:4px"></p></div><div id="ola"><svg role="img" aria-label="Tu dinero día por día, las próximas cuatro semanas" viewBox="0 0 390 270"><path id="oa" fill="#5B2FA6"/><path id="ob" fill="#3C1C72"/><g id="og"></g></svg><input type="range" min="0" max="28" value="${mD}" aria-label="Elige el día"></div>
   <div class="fon"><div id="mr"></div><section><h2>¿Y si…?</h2><div class="ch2">${m.id.map(i=>`<button data-a="ysi" data-k="${i.id}" class="${mOn[i.id]?'on':''}" aria-pressed="${!!mOn[i.id]}">${esc(i.n)}</button>`).join('')}<button class="mas" data-a="ysiN">Otra idea</button></div><p id="mb" style="margin-top:12px;color:#D9CCFF"></p>${av?`<p style="margin-top:6px;color:#FFC7A8">${av}</p>`:''}${pr.map(i=>`<div class="links" style="margin-top:10px"><button data-a="ysiSi" data-k="${i.id}">Sí lo hago, agendar</button><button data-a="ysiE" data-k="${i.id}">Editar</button></div>`).join('')}</section>
-  ${fa.length?`<section><h2>Para que sea exacto falta</h2>${fa.slice(0,6).map(([t,a,x])=>`<button class="fal" data-a="${a}" ${x}><i></i>${esc(t)}</button>`).join('')}</section>`:'<p style="color:#8FE0B8">Ya tengo todo lo necesario para que sea exacto.</p>'}<div class="links"><a href="#dinero" style="background:#C9B3FF;color:#25123F;border-color:#C9B3FF">Control de dinero</a><a href="#ahorro">Ahorrar</a></div></div>`;
+  ${fa.length?`<section><h2>Para que sea exacto falta</h2>${fa.slice(0,6).map(([t,a,x])=>`<button class="fal" data-a="${a}" ${x}><i></i>${esc(t)}</button>`).join('')}</section>`:'<p style="color:#8FE0B8">Ya tengo todo lo necesario para que sea exacto.</p>'}</div>`;
 };
 let mN=null;
 function marPinta(){
@@ -159,7 +160,7 @@ function entiende(t,modo){
   const su=/\bdormi|\bsueno\b/.test(b);if(su&&!o.horas&&(m=saca(/\b(\d{1,2}(?:[.,]\d)?)\b/)))o.horas=n(m[1]);
   if(m=saca(/\$ ?(\d[\d.,]*) ?(mil\b|k\b)?/)||saca(/\b(\d[\d.,]*) ?(mil\b|k\b)?(?: pesos)?/))o.monto=n(m[1],/\.\d{3}$/.test(m[1]))*(m[2]?1000:1);
   const cs=todos('cuenta').sort((x,y)=>y.n.length-x.n.length),cre=cs.filter(c=>c.tipo==='credito'),esc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let cu=null;
-  for(const c of cs)if(nz(c.n).length>2&&new RegExp('\\b'+esc2(nz(c.n))+'\\b').test(b)){cu=c;break}
+  for(const c of cs)if(nz(c.n).length>1&&new RegExp('\\b'+esc2(nz(c.n))+'\\b').test(b)){cu=c;break}
   const pagoT=/\b(pago|pague|pagar|abono|abone|abonar)\b/.test(todo)&&(cu?.tipo==='credito'||(cre.length&&/\b(tarjeta|credito)\b/.test(todo)&&!/\bcon (la )?(tarjeta|credito)\b/.test(todo)));
   if(cu)saca(new RegExp('\\b(?:con |en |de |a )?(?:la |el |mi )?'+esc2(nz(cu.n))+'\\b'));
   if(pagoT){o.paga=(cu?.tipo==='credito'?cu:cre.sort((x,y)=>(+y.saldo||0)-(+x.saldo||0))[0]).id;o.cuenta=defCta()}
@@ -170,7 +171,10 @@ function entiende(t,modo){
   const ing=/\b(me pagaron|cobre|deposit\w*|recibi|ingreso|sueldo|nomina|comision(es)?|catorcena|quincena|propinas?|me dieron|entraron)\b/.test(b);
   if(saca(/\b(?:me pagaron|me depositaron|me dieron|tengo que|hay que|recuerdame|recordar|pendiente:?|debo|me toca|gaste|pague|compre|cobre|recibi|cargue)\b/));
   o.n=a.replace(/[,;:]/g,' ').replace(/\s+/g,' ').trim().replace(/^((con|en|de|del|el|la|los|las|por|un|una|y|a|que|pesos)\s+)+/i,'').replace(/(\s+(con|en|de|del|el|la|por|y|a|pesos))+$/i,'').trim();
-  o.modo=modo||(pagoT&&o.monto&&!(o.fecha>h)&&!fut?'gasto':(o.fecha>h||fut||(inf&&!pas))?'pend':ing&&o.monto?'ingreso':o.monto?'gasto':o.horas&&o.proy?'tiempo':o.km?'km':o.animo||o.sueno?'diario':o.txt?(o.txt.split(' ').length>7?'diario':'pend'):'');
+  const dbo=/\b(debo|deuda)\b/.test(todo)&&o.monto&&!pagoT,cad=/\b(al mes|cada mes|mensual(es)?|por mes)\b/.test(todo)?'mensual':/\b(a la semana|por semana|cada semana|semanal(es)?)\b/.test(todo)?'semanal':/\b(por catorcena|cada catorcena|a la catorcena)\b/.test(todo)?'catorcenal':'';o.rep=cad;
+  o.modo=modo||(dbo?'deuda':cad&&o.monto&&!ing&&!pas?'nec':pagoT&&o.monto&&!(o.fecha>h)&&!fut?'gasto':(o.fecha>h||fut||(inf&&!pas))?'pend':ing&&o.monto?'ingreso':o.monto?'gasto':o.horas&&o.proy?'tiempo':o.km?'km':o.animo||o.sueno?'diario':o.txt?(o.txt.split(' ').length>7?'diario':'pend'):'');
+  if(o.modo==='nec')o.n=o.n.replace(/\s*\b(al mes|cada mes|mensual(es)?|por mes|a la semana|por semana|cada semana|semanal(es)?|por catorcena|cada catorcena|a la catorcena)\b/gi,'').trim();if(o.modo==='deuda')o.n=o.n.replace(/\b(le|les|deuda|de|a|con|del)\b/gi,' ').replace(/\s+/g,' ').trim()||(cu?cu.n:'');
+  if(o.modo==='nec')o.cat=/renta/.test(todo)?'casa':(DIC.find(([,r])=>r.test(todo))||['casa'])[0];
   if(o.modo==='gasto'){const v=nz(o.n),ant=v&&todos('mov').filter(x=>x.type==='gasto'&&nz(x.note)===v).sort((x,y)=>y.date.localeCompare(x.date))[0];
     o.cat=o.paga?'pago-tarjeta':o.litros?'gasolina':ant?ant.cat:(cats('gasto').find(c=>/^c/.test(c.k)&&nz(c.n)&&todo.includes(nz(c.n)))||{}).k||(DIC.find(([,r])=>r.test(todo))||['otros'])[0]}
   if(o.modo==='ingreso')o.cat=/comision/.test(todo)?'comisiones':/sueldo|nomina|catorcena|quincena/.test(todo)?'sueldo':/regal/.test(todo)?'regalo':o.proy?'freelance':'otros_in';
@@ -196,22 +200,26 @@ function piezas(o){
     if(!o.monto)return [['Falta el monto','n']];p.push([(o.modo==='ingreso'?'+':'')+peso(o.monto),'n']);if(o.paga)p.push(['pago a '+uno(o.paga).n,'l']);else{if(o.n)p.push([o.n,'l']);if(nz(o.n)!==nz(cat(o.modo,o.cat).n))p.push([cat(o.modo,o.cat).n,'l'])}
     if(c)p.push([(o.modo==='ingreso'?'a ':'de ')+c.n,'a']);else if(o.ctaT)p.push([o.ctaT,'a']);if(o.fecha&&o.fecha!==h)p.push([corta(o.fecha).toLowerCase(),'a']);if(o.km)p.push([kms(o.km)+' km','a']);datosMov(tMov(o),1).forEach(x=>p.push([x,/^te pasas/.test(x)?'n':'v']));
   }else if(o.modo==='pend'){p.push([o.n||o.txt,'l']);if(o.monto)p.push([peso(o.monto),'n']);p.push([o.fecha?corta(o.fecha).toLowerCase():'sin fecha','a']);if(o.fecha>h&&o.monto)p.push([peso(Math.ceil(o.monto/dif(h,o.fecha)))+' al día para juntarlo','v'])}
+  else if(o.modo==='deuda'){if(!o.monto)return [['Falta cuánto debes','n']];p.push(['debes '+peso(o.monto),'n'],[o.n||'¿a quién?','l'],['en total deberías '+peso(debo()+o.monto),'v'])}
+  else if(o.modo==='nec'){if(!o.monto)return [['Falta el monto','n']];p.push([peso(o.monto),'n'],[o.n||'gasto','l'],[REP[o.rep||'mensual'].toLowerCase(),'a'],['gasto necesario','v'])}
   else if(o.modo==='tiempo'){if(!o.horas||!o.proy)return [[o.proy?'Faltan las horas':'¿De qué proyecto?','n']];const r=uno(o.proy),t=horasP(o.proy)+o.horas;p.push([o.horas+' h','n'],[r.n,'l'],['llevas '+t.toFixed(1)+' h','v']);if(r.cobro)p.push([peso(r.cobro/t)+' por hora','v'])}
   else if(o.modo==='km'){if(!o.km)return [['Faltan los km','n']];p.push([kms(o.km)+' km','n']);if(ult&&o.km>ult)p.push(['+'+kms(o.km-ult)+' desde la última vez','v']);const v=kmDia();if(v)p.push([Math.round(v)+' km al día','v'])}
   else if(o.modo==='diario'){if(o.animo)p.push(['día '+MOOD[o.animo][0].toLowerCase(),'a']);if(o.sueno){p.push([o.sueno+' h de sueño','l']);const s=todos('diario').filter(d=>d.sueno&&d.date!==h);if(s.length>2){const d=o.sueno-suma(s,x=>x.sueno)/s.length;p.push([(d<0?'−':'+')+Math.abs(d).toFixed(1)+' h contra tu promedio','v'])}}p.push(['a tu diario','l'])}
   if(o.km&&ult&&o.km<ult)p.push([`Revisa: antes marcaba ${kms(ult)} km`,'n']);
   return p;
 }
-const MODOS=[['gasto','Gasto'],['ingreso','Ingreso'],['pend','Pendiente'],['diario','Diario'],['tiempo','Tiempo'],['km','Km']];
+const MODOS=[['gasto','Gasto'],['ingreso','Ingreso'],['pend','Pendiente'],['deuda','Deuda'],['nec','Gasto fijo'],['diario','Diario'],['tiempo','Tiempo'],['km','Km']];
 function tkPinta(){
   const z=$('#pz');if(!z)return;const o=tTx.trim()?entiende(tTx,tMo):null;
-  z.innerHTML=o&&o.modo?piezas(o).map(([t,c])=>`<span style="background:${CP[c]}">${esc(t)}</span>`).join('')+(tFot.length?`<span style="background:${CP.a}">${tFot.length} ${tFot.length===1?'foto':'fotos'}</span>`:''):tFot.length?`<span style="background:${CP.a}">Foto lista. Escribe de qué es</span>`:'<p style="font-size:14px;color:#BDB3C9">Escribe como hablas. Prueba: “95 café”, “520 gasolina 22.4 L 58760 km”, “pagar luz el 24 450” o “dormí 6.5 h, buen día”.</p>';
+  z.innerHTML=o&&o.modo?piezas(o).map(([t,c])=>`<span style="background:${CP[c]}">${esc(t)}</span>`).join('')+(tFot.length?`<span style="background:${CP.a}">${tFot.length} ${tFot.length===1?'foto':'fotos'}</span>`:''):tFot.length?`<span style="background:${CP.a}">Foto lista. Escribe de qué es</span>`:'<p style="font-size:14px;color:#BDB3C9">Escribe como hablas. Prueba: “95 café”, “520 gasolina 22.4 L 58760 km”, “debo 8000 a Nu”, “abono 300 a Nu” o “renta 5000 al mes”.</p>';
   $$('.modo button').forEach(b=>{const on=o&&b.dataset.k===o.modo;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',!!on)});
 }
 function imprime(){
   const o=tTx.trim()?entiende(tTx,tMo):null,h=hoy();if(!o||!o.modo)return toast('Escribe algo primero');
   if(o.modo==='gasto'||o.modo==='ingreso'){if(!o.monto)return toast('Falta el monto');guardarMov(tMov(o));tF=o.fecha&&o.fecha<h?o.fecha:''}
   else if(o.modo==='pend'){poner('pend',{n:cap(o.n||o.txt),tipo:o.monto?'pago':'tarea',area:o.proy?'proyectos':/carro|llanta|seguro|refrendo|verificacion|aceite/.test(nz(o.txt))?'carro':o.monto?'dinero':'planes',date:o.fecha||'',repeat:'',amount:o.monto||'',dia:o.fecha?aD(o.fecha).getDate():0,done:false,fotos:tFot,creado:h});toast(o.fecha?'Ya gira en tu Órbita':'Guardado en pendientes');tF=''}
+  else if(o.modo==='deuda'){if(!o.monto||!o.n)return toast(o.monto?'Escribe a quién le debes':'Escribe cuánto debes');const y=todos('cuenta').find(c=>c.tipo==='credito'&&nz(c.n)===nz(o.n));if(y){const s=(+y.saldo||0)+o.monto;cambiar(y.id,{saldo:s,inicial:Math.max(+y.inicial||0,s),act:h})}else poner('cuenta',{n:cap(o.n),tipo:'credito',clase:ACR.test(nz(o.n))?'tarjeta':'persona',int:ACR.test(nz(o.n))?'ns':'no',saldo:o.monto,inicial:o.monto,act:h,pagado:mas(h,-1)});toast('Anotado. En total debes '+peso(debo()));tF=''}
+  else if(o.modo==='nec'){if(!o.monto)return toast('Falta el monto');poner('pend',{n:cap(o.n||'Gasto necesario'),tipo:'gasto',cat:o.cat,area:'dinero',amount:o.monto,repeat:o.rep||'mensual',date:'',dia:0,done:false,fotos:[]});toast('Guardado en lo que necesitas');tF=''}
   else if(o.modo==='tiempo'){if(!o.horas||!o.proy)return toast(o.proy?'Escribe cuántas horas':'Menciona el nombre del proyecto');poner('tiempo',{proy:o.proy,h:o.horas,date:o.fecha&&o.fecha<h?o.fecha:h,hora:ahora()});tF=''}
   else if(o.modo==='km'){if(!o.km)return toast('Escribe los kilómetros');poner('km',{date:h,km:o.km,hora:ahora()});cambiarAj({km:o.km});tF=''}
   else{const f=o.fecha&&o.fecha<h?o.fecha:h,d=uno('diario-'+f)||{};diarioC(f,{...(o.animo?{mood:o.animo}:{}),...(o.sueno?{sueno:o.sueno}:{}),text:[d.text,o.txt].filter(Boolean).join('\n'),fotos:[...(d.fotos||[]),...tFot]});tF=f===h?'':f}
@@ -260,8 +268,8 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='tengo'){const v=num($('input',e.target).value);if(!v)return toast('Escribe un monto');const c=todos('cuenta').find(x=>x.tipo!=='credito');if(c)cambiar(c.id,{saldo:v});else cambiarAj({cta:poner('cuenta',{n:'Mi dinero',tipo:'debito',saldo:v})});pinta()}
 });
 document.addEventListener('change',async e=>{if('tfoto'in e.target.dataset){const fs=[...e.target.files];e.target.value='';tFot.push(...await fotosDe(fs));tkPinta()}});
-/* Deslizar entre Órbita y Marea */
+/* Deslizar de Órbita a Dinero */
 let sw=null;
 document.addEventListener('touchstart',e=>{const t=e.target;sw=e.touches.length===1&&!t.closest('input,dialog,.modo,.chips')&&(t.closest('#map,#pan,.oh')||t.closest('#mc'))?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
-document.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw[0],dy=e.changedTouches[0].clientY-sw[1];sw=null;if(Math.abs(dx)<70||Math.abs(dy)>50)return;const k=document.body.dataset.p;if(k==='orbita'&&dx<0)ir('marea');else if(k==='marea'&&dx>0)ir('orbita')},{passive:true});
+document.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw[0],dy=e.changedTouches[0].clientY-sw[1];sw=null;if(Math.abs(dx)<70||Math.abs(dy)>50)return;const k=document.body.dataset.p;if(k==='orbita'&&dx<0)ir('dinero');else if(k==='marea'&&dx>0)ir('dinero')},{passive:true});
 

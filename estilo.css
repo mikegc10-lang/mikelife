@@ -172,3 +172,13 @@ main:not(:has(#map)) input.t{accent-color:var(--acc)}.rojo{color:var(--red)}
 .pap .top,.row .top{width:100%}
 .oh h1{flex:1}.oh{gap:8px}
 .tres{gap:8px;flex-wrap:wrap}.tres>*{flex:1 1 auto;padding:0 10px;font-size:14px}
+
+/* ---------- Dinero en claro ---------- */
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.q{border-radius:24px;padding:16px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;font-size:17px;text-align:left}.q b{display:block;font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1}.q i{display:block;font-style:normal;font-size:13px;margin-top:5px;line-height:1.2}
+.a1{background:#0F3B2E;color:#E4F6EC}.a2{background:#FF9A6B;color:#2B1206}.a3{background:#C9B3FF;color:#22113B}.a4{background:#8FE0B8;color:#0F2E22}
+.idea{background:#fff;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}.idea p{font-size:15px;line-height:1.4}.idea button{align-self:flex-start;min-height:44px;border-radius:22px;padding:0 18px;background:var(--soft);color:var(--acc);font-weight:600}
+.idea.uno{background:#25123F;color:#F1EAFF}.idea.uno button{background:#C9B3FF;color:#22113B}
+.nro{width:34px;height:34px;border-radius:17px;background:#25123F;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+body[data-p=marea] .back{margin:-12px 0 2px}
+.ley{display:flex;flex-wrap:wrap;gap:4px 14px}.ley span{white-space:nowrap}

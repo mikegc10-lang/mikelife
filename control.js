@@ -19,9 +19,9 @@ function perio(n=0){
 function base(){ // tu mes típico, con lo registrado en los últimos 90 días
   const h=hoy(),mv=todos('mov').filter(m=>m.date>mas(h,-90)&&m.date<=h),g=mv.filter(m=>m.type==='gasto'&&!m.fijo&&!['subs','deudas','pago-tarjeta','ahorro'].includes(m.cat));
   const ini=mv.reduce((a,m)=>m.date<a?m.date:a,h),dias=dif(ini,h)+1,k=30.4/Math.max(dias,14),prom={};for(const m of g)prom[m.cat]=(prom[m.cat]||0)+m.amount*k;
-  const a=aj(),ing=a.sueldo?a.sueldo*26/12:suma(mv.filter(m=>m.type==='ingreso'),m=>m.amount)*k,fijos=suma(todos('pend').filter(p=>!p.done&&p.tipo!=='cobro'&&p.tipo!=='ahorro'),mensual);
+  const a=aj(),ing=a.sueldo?a.sueldo*26/12:suma(mv.filter(m=>m.type==='ingreso'),m=>m.amount)*k,fijos=suma(todos('pend').filter(p=>!p.done&&!['cobro','ahorro','abono','gasto'].includes(p.tipo)),mensual),es=estima();for(const x in es)prom[x]=Math.max(es[x],prom[x]||0);
   const tar=suma(todos('cuenta').filter(c=>c.tipo==='credito'&&c.saldo>0),c=>Math.max(0,(+c.pago||0)-suma(g.filter(m=>m.cuenta===c.id),m=>m.amount)*k));
-  const vari=suma(Object.values(prom),x=>x);return{dias,prom,ing,fijos,tar,vari,libre:ing-fijos-tar-vari,ok:ing>0&&dias>=7&&g.length>=3};
+  const vari=suma(Object.values(prom),x=>x);return{dias,prom,ing,fijos,tar,vari,libre:ing-fijos-tar-vari,ok:ing>0&&((dias>=7&&g.length>=3)||Object.keys(es).length>0)};
 }
 
 /* ---------- 1. Organización de gastos ---------- */
@@ -136,7 +136,7 @@ const presus=()=>todos('presu').filter(p=>p.monto>0);
 const limite=(p,pe)=>p.per===(pe.cat?'cat':'mes')?+p.monto:pe.cat?p.monto*12/26:p.monto*26/12;
 function estadoP(p,pe=perio()){const li=limite(p,pe),g=suma(gastosEn(pe.a,pe.b).filter(m=>m.cat===p.cat),m=>m.amount),T=dif(pe.a,pe.b),t=Math.min(T,dif(pe.a,hoy())+1),q=Math.max(1,T-t+1);return{li,g,T,t,q,le:li-g,dia:(li-g)/q,proy:t>=3?g/t*T:0,pc:li?g/li:0}}
 V.presupuesto=()=>{
-  const pe=perio(),ps=presus().sort((a,b)=>estadoP(b).pc-estadoP(a).pc),b=base(),ing=b.ing*pe.f,fi=(b.fijos+b.tar)*pe.f,tot=suma(ps,p=>limite(p,pe)),g=suma(ps,p=>estadoP(p).g),T=dif(pe.a,pe.b),q=Math.max(1,dif(hoy(),pe.b)),li=ing-fi-tot;
+  const pe=perio(),ps=presus().sort((a,b)=>estadoP(b).pc-estadoP(a).pc),b=base(),ing=b.ing*pe.f,fi=(b.fijos+b.tar+suma(Object.entries(estima()).filter(([k])=>!ps.some(p=>p.cat===k)),x=>x[1]))*pe.f,tot=suma(ps,p=>limite(p,pe)),g=suma(ps,p=>estadoP(p).g),T=dif(pe.a,pe.b),q=Math.max(1,dif(hoy(),pe.b)),li=ing-fi-tot;
   const libres=cats('gasto').filter(c=>!['pago-tarjeta','subs','deudas','ahorro'].includes(c.k)&&!ps.some(p=>p.cat===c.k));
   return atras('dinero','Dinero')+cab('Presupuesto',`${pe.n}, ${q===1?'queda 1 día':`quedan ${q} días`}`)
   +(ps.length?`<div class="dark"><div class="s">Hoy puedes gastar</div><div class="num">${peso(Math.max(0,Math.floor((tot-g)/q)))}</div><div class="s">y te quedan ${peso(Math.round(tot-g))} de ${peso(Math.round(tot))} para ${q===1?'hoy':`los ${q} días`}</div>${ing?`<div class="tri" style="margin-top:4px"><div><b>${peso(Math.round(ing))}</b><span>entra</span></div><div><b>${peso(Math.round(fi))}</b><span>fijo y tarjetas</span></div><div><b style="color:${li<0?'#FFC7A8':'#8FE0B8'}">${peso(Math.round(li))}</b><span>${li<0?'te pasas':'para ahorrar'}</span></div></div>`:''}</div>
@@ -200,6 +200,7 @@ function avisos(todosLos){
   const m=marea();if(m.hay){const i=m.s.findIndex(v=>v<0);if(i>0)pon('marea',mas(h,i),1,'No te alcanza',`El ${fecha(mas(h,i),{weekday:'long',day:'numeric',month:'long'}).toLowerCase()} te faltarían ${peso(Math.round(-m.s[i]))}`,'marea','data-a="ve" data-h="marea"')}
   for(const p of subsA()){const u=subio(p);if(u)pon('sube-'+p.id,String(u),2,`${p.n} subió de precio`,`Te cobraron ${peso(u)}, antes ${peso(+p.amount)}`,'subs','data-a="ve" data-h="suscripciones"')}
   const de=detecta();if(de.length)pon('detecta',de.map(x=>x.k).join(),2,de.length===1?'Encontré una posible suscripción':`Encontré ${de.length} posibles suscripciones`,de.map(x=>x.n).join(', '),'subs','data-a="ve" data-h="suscripciones"');
+  const ij=consejos().find(x=>!['ing','nec','sind'].includes(x.k));if(ij)pon('idea-'+ij.k,h.slice(0,7),2,ij.t,ij.p,'estrella','data-a="ve" data-h="ideas"');
   if(!D.user&&todos('mov').length+todos('pend').length>=5)pon('nube',h.slice(0,7),2,'Tus datos solo viven aquí','Crea tu cuenta para no perderlos si cambias de teléfono','entra','data-a="ve" data-h="ajustes"');
   return o.sort((a,b)=>a.n-b.n);
 }
@@ -250,21 +251,5 @@ Object.assign(G,{
     $('[data-no]',dlg).onclick=()=>dlg.close();$('[data-ok]',dlg).onclick=()=>{for(const[k,v]of co)ponP(k,Math.max(0,red(b.prom[k]*(1-v/100)*pe.f)),pe);for(const p of su){if(todos('pend').some(x=>!x.done&&x.n==='Cancelar '+p.n))continue;const f=p.date?mas(p.date,-2):mas(hoy(),1);poner('pend',{n:'Cancelar '+p.n,tipo:'tarea',area:'dinero',date:f<hoy()?hoy():f,repeat:'',imp:true,done:false,fotos:[]})}if(ap)poner('pend',{n:'Apartar para '+(m?.n||'ahorro'),tipo:'ahorro',area:'dinero',date:pe.b,repeat:pe.cat?'catorcenal':'mensual',amount:ap,dia:aD(pe.b).getDate(),done:false,fotos:[]},'ahorro-plan');dlg.close();toast('Plan en marcha');ir('presupuesto')}}
 });
 
-/* ---------- Dinero: el tablero ---------- */
-V.dinero=()=>{
-  const c=cuentas(),cs=todos('cuenta'),tc=cs.filter(x=>x.tipo==='credito'),mv=todos('mov').sort((a,b)=>b.date.localeCompare(a.date)||(b.hora||'').localeCompare(a.hora||'')),pe=perio(),g=suma(gastosEn(pe.a,pe.b),m=>m.amount),s=subsA(),sm=suma(s,mensual),de=detecta().length,pr=presus(),pt=suma(pr,p=>limite(p,pe)),pg=suma(pr,p=>estadoP(p,pe).g),av=avisos().length,b=base(),me=aj().meta,so=todos('mov').filter(m=>m.type==='gasto'&&m.cat==='otros'&&!m.visto).length,cm=todos('comparo').length;
-  const T=(h,k,n,v,d,x='')=>`<a class="mo ${k}" href="#${h}" ${x}><span class="b">${n}</span><span><b>${v}</b><i>${d}</i></span></a>`;
-  return atras('marea','Marea')+cab('Dinero',c?`${c.dias} ${c.dias===1?'día':'días'} para la próxima catorcena`:'Tu tablero de control',`<button class="ib" data-a="catorcena" aria-label="Editar catorcena">${ic('ajustes')}</button>`)
-  +`<div class="mos">${T('gastos','k1','Gastos',peso(Math.round(g)),so?`${so} sin organizar`:pe.n.toLowerCase())}${T('presupuesto','k2','Presupuesto',pr.length?Math.round(pt?pg/pt*100:0)+'%':'–',pr.length?'usado':'ponle límite')}${T('suscripciones','k3','Suscripciones',sm?peso(Math.round(sm)):s.length,de?`${de} por confirmar`:sm?'al mes':'anotadas')}${T('avisos','k4','Avisos',av,av===1?'por ver':'por ver')}${T('ahorro','k5','Ahorro',b.ok?peso(Math.round(Math.max(...escs().map(e=>calc(e,b).mes),0))):'–',b.ok?`al mes, si te lo propones`:'arma un plan')}${T('comparar','k6','Comparar',cm||'–',cm?(cm===1?'servicio':'servicios'):'¿pagas de más?')}</div>`
-  +(c?`<button class="card pad" data-a="ve" data-h="marea" style="width:100%"><div class="s">${c.libre<0?'Te faltan en la catorcena':'Libre en la catorcena'}</div><div style="font-size:34px;font-weight:800;letter-spacing:-.03em;${c.libre<0?'color:var(--red)':''}">${peso(Math.abs(Math.round(c.libre)))}</div><div class="s">Entran ${peso(c.ent)}, apartas ${peso(Math.round(c.apa))} y llevas ${peso(Math.round(c.gas))} gastados</div></button>`:`<button class="warn" data-a="catorcena" style="text-align:left"><div class="b">Dime cuándo te pagaron</div><div style="font-size:14px">Con eso calculo cuánto puedes gastar cada catorcena</div></button>`)
-  +`<div class="two">${bot('gasto','mas','Gasto')}${bot('ingreso','entra','Ingreso')}</div><div class="card">${liga('dinero','Tarjetas y deudas',cs.length?cs.length+' en total':'Agrega las tuyas',tc.length?'Debes '+peso(suma(tc,x=>x.saldo)):'','tarjetas')}${liga('recibo','Comprobantes','Tickets y capturas','','comprobantes')}</div>`
-  +(c&&c.prox.length?`<section><h2>Apartado para esta catorcena</h2><div class="card">${c.prox.map(filaP).join('')}</div></section>`:'')+`<section><h2>Últimos movimientos</h2>${mv.length?`<div class="card">${mv.slice(0,6).map(filaM).join('')}</div>`:vacio('Registra tu primer gasto o ingreso.')}</section>`;
-};
 H.orbita=(f=>a=>{f(a);const n=campana(),o=$('.oh');if(!o)return;const d=document.createElement('a');d.className='ib cam';d.href='#avisos';d.setAttribute('aria-label',n?`${n} avisos por ver`:'Avisos');d.innerHTML=ic('campana')+(n?`<em>${n}</em>`:'');o.insertBefore(d,o.lastElementChild)})(H.orbita);
 
-(async()=>{
-  try{await abrir()}catch(e){$('#v').innerHTML=vacio('Este navegador no deja guardar datos. Si estás en modo privado, abre la app en una ventana normal.');return}
-  pinta();nube();let d0=hoy();setInterval(()=>{if(hoy()!==d0){d0=hoy();D.alCambiar()}},6e4);
-  try{navigator.storage?.persist?.()}catch(e){}
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-})();
