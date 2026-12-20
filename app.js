@@ -43,7 +43,7 @@ const REP={'':'No se repite',semanal:'Cada semana',catorcenal:'Cada catorcena',m
 const TIPO={tarea:'Tarea',pago:'Pago',sub:'Suscripción',gasto:'Gasto necesario',abono:'Abono a deudas',servicio:'Servicio del carro',papel:'Papeles del carro',evento:'Evento',cobro:'Por cobrar',ahorro:'Ahorro'};
 const TIC={pago:'dinero',sub:'subs',deuda:'deuda',gasto:'dinero',abono:'deuda',servicio:'llave',papel:'recibo',evento:'mes',cobro:'entra',ahorro:'estrella'};
 const MOOD={5:['Increíble','#0B6E5B',W,'M7 13h10a5 5 0 0 1-10 0z'],4:['Bueno','#A9DFD2','#25123F','M8 14c2 2.5 6 2.5 8 0'],3:['Normal','#D9CFF0','#25123F','M8 15h8'],2:['Malo','#FFCB73','#25123F','M8 16c2-2.5 6-2.5 8 0'],1:['Horrible','#B3261E',W,'M7 17a5 5 0 0 1 10 0z']};
-const cara=(l,s)=>{const[n,b,c,m]=MOOD[l];return `<svg role="img" aria-label="${n}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="12" fill="${b}" stroke="none"/><path d="M8.5 9v.6M15.5 9v.6"/><path d="${m}"/></svg>`};
+const cara=(l,s)=>{const[n,b,c,m]=MOOD[l];return `<svg role="img" aria-label="${n}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="12" fill="${b}" stroke="none"/><g class="cr"><path class="oj" d="M8.5 9v.6M15.5 9v.6"/><path class="bo" d="${m}"/>${l===2?'<path class="la" d="M15.8 11.200c.9 1.200.9 2.200 0 2.200s-.9-1 0-2.200z" fill="#3E8FD6" stroke="none"/>':''}</g></svg>`};
 const aj=()=>({turno:'22:30',descanso:'20:00',viaje:'21:00',...(uno('ajustes')||{})});
 const diaTipo=f=>uno('dia-'+f)?.tipo||'turno',diaHora=f=>uno('dia-'+f)?.hora||aj()[diaTipo(f)];
 const DT={turno:'Turno',descanso:'Descanso',viaje:'Viaje'};
@@ -119,7 +119,7 @@ function hoja(html,alCerrar){dlg.oninput=dlg.onchange=null;
 dlg.addEventListener('close',()=>{const f=cerrar;cerrar=null;if(f)f()});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&!dlg.dataset.fijo)dlg.close()});
 const optC=(tipo)=>[['','Sin cuenta'],...todos('cuenta').filter(c=>(!tipo||c.tipo!==tipo)&&(c.tipo!=='credito'||!c.clase||c.clase==='tarjeta'||c.clase==='tienda')).map(c=>[c.id,c.n])];
-function formulario({t,campos,v={},guardar,borrar,boton='Guardar',extra=''}){
+function formulario({t,campos,v={},guardar,borrar,boton='Guardar',extra='',det}){
   const fot=[...(v.fotos||[])],mul={},par=(v.datos||[]).map(x=>[...x]);
   const campo=([k,l,ty,o={}])=>{
     const val=v[k]??o.def??'',id='f-'+k,h=o.si?` data-si="${k}"`:'';
@@ -131,12 +131,12 @@ function formulario({t,campos,v={},guardar,borrar,boton='Guardar',extra=''}){
     if(ty==='sel')c=`<select id="${id}">${o.op.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
     else if(ty==='largo')c=`<textarea id="${id}" rows="3" placeholder="${esc(o.ph||'')}">${esc(val)}</textarea>`;
     else c=`<input id="${id}" type="${{date:'date',time:'time'}[ty]||'text'}" ${ty==='din'||ty==='n'?'inputmode="decimal"':''} value="${esc(val)}" placeholder="${esc(o.ph||'')}" autocomplete="off">`;
-    return `<div class="f"${h}><label for="${id}">${l}</label>${c}${o.nota?`<span class="xs">${o.nota}</span>`:''}</div>`;
+    return `<div class="f ${ty==='largo'?'lar':''} ${k==='amount'?'hero':''}"${h}><label for="${id}">${l}</label>${k==='amount'?`<span class="dl">$${c}</span>`:c}${o.nota?`<span class="xs">${o.nota}</span>`:''}</div>`;
   };
-  hoja(`<div class="top"><span class="tt">${t}</span><button class="ib" data-x aria-label="Cerrar">×</button></div>${extra}
-    ${campos.map(c=>Array.isArray(c[0])?`<div class="pair">${c.map(campo).join('')}</div>`:campo(c)).join('')}
-    <button class="btn p" data-ok>${boton}</button>${borrar?'<button class="btn d" data-del>Borrar</button>':''}`);
-  const pl=campos.flatMap(c=>Array.isArray(c[0])?c:[c]);
+  const pl=campos.flatMap(c=>Array.isArray(c[0])?c:c==='mas'?[]:[c]),iM=campos.indexOf('mas'),lin=cs=>cs.flatMap(c=>Array.isArray(c[0])?c:[c]).filter(c=>c[0]!=='amount').map(campo).join(''),am=pl.find(c=>c[0]==='amount');
+  const a1=iM<0?campos:campos.slice(0,iM),a2=iM<0?[]:campos.slice(iM+1),ll=a2.flatMap(c=>Array.isArray(c[0])?c:[c]).some(([k])=>{const x=v[k];return Array.isArray(x)?x.length:x});
+  const ed=`${extra}${am?campo(am):''}<div class="fm">${lin(a1)}</div>${a2.length?`<details class="mm" ${ll?'open':''}><summary>Más opciones</summary><div class="fm">${lin(a2)}</div></details>`:''}${borrar?'<button class="btn d" data-del>Borrar</button>':''}`;
+  hoja(`<div class="bar"><button class="ib" data-x aria-label="Cerrar">×</button><span class="tt">${t}</span><button class="gu" data-ok>${boton}</button></div>${det?`${det.primero?tabsD(det.nom,'Editar'):tabsD('Editar',det.nom)}<div class="des" data-ed="${det.primero?1:0}">${det.primero?`<div class="pag">${det.html}</div><div class="pag">${ed}</div>`:`<div class="pag">${ed}</div><div class="pag">${det.html}</div>`}</div>`:ed}`);desliza(dlg);const fa_=$('#f-amount',dlg);if(fa_){const w=()=>fa_.style.width=Math.min(9,Math.max(1,(fa_.value||'0').length)*.64+.25)+'em';w();fa_.addEventListener('input',w)}
   const lee=()=>{const o={};for(const[k,,ty]of pl){if(ty==='fotos'){o.fotos=fot;continue}if(ty==='multi'){o[k]=mul[k];continue}if(ty==='pares'){o[k]=par.filter(x=>x[0].trim()||x[1].trim());continue}const e=$('#f-'+k);o[k]=ty==='chk'?e.checked:ty==='din'||ty==='n'?(e.value.trim()===''?'':num(e.value)):e.value.trim()}return o};
   const ver=()=>{const o=lee();for(const[k,,,op={}]of pl)if(op.si){const e=$(`[data-si="${k}"]`,dlg);e.hidden=!op.si(o)}};
   const pf=()=>{const e=$('#f-fotos');if(!e)return;e.innerHTML=fot.map((f,i)=>`<div class="foto"><img data-f="${f}" alt="Foto"><button class="x" data-qf="${i}" aria-label="Quitar foto"><span>×</span></button></div>`).join('')+`<label class="foto" style="cursor:pointer;border:1.5px dashed #8D7FA8;background:none">${ic('foto','#5E5273')}<input type="file" accept="image/*" multiple hidden aria-label="Agregar foto o captura"></label>`;
@@ -155,31 +155,33 @@ function imgs(r){$$('img[data-f]',r).forEach(async i=>{const u=await urlArchivo(
 
 function fMov(tipo,id,pre={}){
   const v=id?uno(id):{type:tipo,date:hoy(),cuenta:defCta(),...pre},ty=v.type;
-  formulario({t:id?'Editar movimiento':ty==='ingreso'?'Nuevo ingreso':'Nuevo gasto',v,campos:[
+  formulario({t:id?(ty==='ingreso'?'Ingreso':'Gasto'):ty==='ingreso'?'Nuevo ingreso':'Nuevo gasto',v,det:id&&ty==='gasto'&&detMov(v),campos:[
     ['amount','Monto','din',{ph:'0'}],['cat','Categoría','sel',{op:[...cats(ty).map(c=>[c.k,c.n]),...(v.cat&&cat(ty,v.cat).oculta?[[v.cat,cat(ty,v.cat).n]]:[]),['+','Nueva categoría…']]}],
     ['nueva','Nombre de la categoría','txt',{si:o=>o.cat==='+'}],
     [['litros','Litros, si los sabes','n',{si:o=>o.cat==='gasolina'}],['km','Km del tablero','n',{si:o=>cat(ty,o.cat).ar==='carro',ph:'Ej. 58760'}]],['note','Nota','txt',{}],[['date','Fecha','date'],['cuenta','Cuenta o tarjeta','sel',{op:optC()}]],
     ['paga','¿Qué tarjeta pagas?','sel',{op:[['','Ninguna'],...todos('cuenta').filter(c=>c.tipo==='credito').map(c=>[c.id,c.n])],si:o=>o.cat==='pago-tarjeta'}],
-    ['fotos','Ticket o captura','fotos']],
+    'mas',['fotos','Ticket o captura','fotos']],
     guardar:o=>{if(!o.amount)return 'Escribe el monto';if(!o.date)return 'Elige la fecha';
       if(o.cat==='+'){if(!o.nueva)return 'Escribe el nombre de la categoría';o.cat='c'+uid().slice(0,8);poner('cat',{type:ty,k:o.cat,n:o.nueva},'cat-'+ty+'-'+o.cat)}
       delete o.nueva;if(o.cat!=='pago-tarjeta')o.paga='';guardarMov({...v,...o,type:ty,area:cat(ty,o.cat).ar||v.area||'dinero'},id);if(pre.comp)quitar(pre.comp);toast('Guardado')},
     borrar:id&&(()=>{quitaMov(id);toast('Borrado')})});
 }
+const detMov=v=>{const ig=historia({n:v.note,cats:[v.cat]}),mis=nz(v.note)&&ig.filter(m=>nz(m.note)===nz(v.note)).length>1,nom=mis?v.note:cat('gasto',v.cat).n;return hojaDet(detalle({mv:mis?ig.filter(m=>nz(m.note)===nz(v.note)):historia({cats:[v.cat],prop:1}),arriba:`<div class="gra"><b>${peso(v.amount)}</b><span>${[v.note&&cat('gasto',v.cat).n,corta(v.date),v.hora,uno(v.cuenta)?.n].filter(Boolean).map(esc).join(' · ')}</span></div>${datosMov(v).length?`<p class="ten">${esc(cap(datosMov(v).join('. ')))}.</p>`:''}`,deQue:`Todo lo de ${esc(nom)}`}),1)};
 function fPend(id,pre={}){
   const v=id?{...uno(id)}:{tipo:'tarea',area:'planes',date:'',repeat:'',...pre};v.areas=areasDe(v);const hi=id&&(v.hist||[]).length;
-  formulario({t:id?'Editar':'Nuevo',v,extra:hi?`<div class="card">${v.hist.map((h,i)=>[h,i]).slice(-4).reverse().map(([h,i])=>`<div class="row"><div><div class="b">${h.amount?'Pagado '+peso(h.amount):'Hecho'}</div><div class="xs">${corta(h.date)}</div></div><button class="btn d" style="min-height:44px;font-size:14px" data-a="quitaHist" data-k="${id}" data-i="${i}">Quitar</button></div>`).join('')}</div>`:'',campos:[
+  const hh=hi?`<div class="card">${v.hist.map((h,i)=>[h,i]).slice(-4).reverse().map(([h,i])=>`<div class="row"><div><div class="b">${h.amount?'Pagado '+peso(h.amount):'Hecho'}</div><div class="xs">${corta(h.date)}</div></div><button class="btn d" style="min-height:44px;font-size:14px" data-a="quitaHist" data-k="${id}" data-i="${i}">Quitar</button></div>`).join('')}</div>`:'',mvp=id?historia({n:v.n,pend:id}):[];for(const h of v.hist||[])if(id&&h.amount&&!mvp.some(m=>m.date===h.date&&m.amount===h.amount))mvp.push({type:'gasto',amount:h.amount,date:h.date,note:v.n});mvp.sort((a,b)=>b.date.localeCompare(a.date));
+  formulario({t:id?esc(v.n):'Nuevo',v,det:id&&(v.amount||hi)&&hojaDet(detalle({mv:mvp,plan:mensual(v),hist:hh,lista:!hi,arriba:v.amount?`<div class="gra"><b>${peso(+v.amount)}</b><span>${[REP[v.repeat||'']!==REP['']&&REP[v.repeat],v.date&&corta(v.date).toLowerCase(),mensual(v)&&peso(Math.round(mensual(v)*12))+' al año'].filter(Boolean).join(' · ')}</span></div>`:''}),1),campos:[
     ['n','¿Qué es?','txt',{ph:'Ej. Seguro del auto'}],['tipo','Tipo','sel',{op:Object.entries(TIPO).filter(([k])=>k!=='deuda'&&k!=='gasto'||k===v.tipo)}],['areas','¿De qué partes de tu vida es?','multi',{op:areas().map(a=>[a.k,a.n]),nota:'Puedes marcar varias'}],
     [['date','Fecha','date'],['repeat','Se repite','sel',{op:Object.entries(REP)}]],['amount','Monto','din'],
     ['quedan','Pagos que faltan','n',{si:o=>o.tipo==='deuda'}],['km','Kilometraje en que toca','n',{si:o=>o.tipo==='servicio',ph:'Ej. 60000'}],
-    ['usos','Veces que la usas al mes','n',{si:o=>o.tipo==='sub',ph:'Ej. 12'}],['avisa','Avisarme','sel',{op:[['','Como en Avisos'],['30','Desde 30 días antes'],['15','Desde 15 días antes'],['7','Desde 7 días antes'],['3','Desde 3 días antes'],['1','Un día antes']],si:o=>o.date}],['imp','Es importante','chk'],['note','Notas','largo'],['datos','Tus propios datos','pares'],['fotos','Fotos o capturas','fotos']],
+    ['usos','Veces que la usas al mes','n',{si:o=>o.tipo==='sub',ph:'Ej. 12'}],'mas',['avisa','Avisarme','sel',{op:[['','Como en Avisos'],['30','Desde 30 días antes'],['15','Desde 15 días antes'],['7','Desde 7 días antes'],['3','Desde 3 días antes'],['1','Un día antes']],si:o=>o.date}],['imp','Es importante','chk'],['note','Notas','largo'],['datos','Tus propios datos','pares'],['fotos','Fotos o capturas','fotos']],
     guardar:o=>{if(!o.n)return 'Ponle un nombre';if(!o.areas.length)o.areas=['planes'];if(o.repeat&&!o.date)return 'Para repetirse necesita una fecha';o.area=o.areas.find(a=>a!=='dinero')||'dinero';o.dia=o.date&&o.date!==v.date?aD(o.date).getDate():v.dia||(o.date?aD(o.date).getDate():0);poner('pend',{...v,...o,done:v.done||false},id||uid());toast('Guardado')},
     borrar:id&&(()=>{quitar(id);toast('Borrado')})});
 }
 function fCuenta(id,pre={}){
   if((id?uno(id)?.tipo:pre.tipo)==='credito')return fDeuda(id,id?{}:{clase:'tarjeta'});
   const v=id?{...uno(id),prin:aj().cta===id}:{tipo:'debito',...pre},cr=o=>o.tipo==='credito';
-  formulario({t:id?'Editar tarjeta':'Nueva tarjeta o cuenta',v,extra:'<p class="s">No escribas el número de la tarjeta. Con un nombre basta.</p>',campos:[
+  formulario({t:id?esc(v.n):'Nueva tarjeta o cuenta',v,det:id&&v.saldo!==''&&v.saldo!==undefined&&hojaDet(detalle({mv:historia({cuenta:id}),cuenta:id,arriba:`<div class="gra"><b>${peso(+v.saldo)}</b><span>hay ahora</span></div>`}),1),extra:'<p class="s">No escribas el número de la tarjeta. Con un nombre basta.</p>',campos:[
     ['n','Nombre','txt',{ph:'Ej. Nómina'}],['tipo','¿Qué es?','sel',{op:[['debito','Débito: es dinero mío'],['efectivo','Efectivo'],['credito','Deuda: esto lo debo']]}],
     ['saldo','¿Cuánto hay? (o cuánto debes, si es deuda)','din',{nota:'Se mueve solo cuando registras gastos con esta cuenta'}],['prin','Es la cuenta que más uso','chk',{si:o=>!cr(o)}]],
     guardar:o=>{if(!o.n)return 'Ponle un nombre';if(/\d{12,}/.test(o.n.replace(/[\s-]/g,'')))return 'No guardes el número completo de la tarjeta';
@@ -203,7 +205,7 @@ const cambiarAj=c=>poner('ajustes',{...(uno('ajustes')||{}),...c},'ajustes');
 function hecho(ref){
   const[k,id]=ref.includes(':')?ref.split(/:(.*)/s):['pend',ref];
   if(k==='tar'){const[a,b]=id.split(/:(.*)/s);pasoHecho(a,b,true);return pinta()}if(k==='soc'||k==='cum')return socialHecho(k,id);
-  if(k==='proy'){const p=uno(id),t=p.tasks.find(x=>!x.done);if(!t){cambiar(id,{status:'hecho'});toast('Proyecto terminado')}else{cambiar(id,{tasks:p.tasks.map(x=>x===t?{...x,done:true}:x)});toast('Tarea hecha')}return pinta()}
+  if(k==='proy'){const p=uno(id),t=p.tasks.find(x=>!x.done);if(!t){cambiar(id,{status:'hecho'});toast('Proyecto terminado')}else{cambiar(id,{tasks:p.tasks.map(x=>x===t?{...x,done:true,hecho:hoy()}:x)});toast('Tarea hecha')}return pinta()}
   const card=k==='card',p=card?pendientes().find(x=>x.ref===ref):uno(id);if(!p)return;
   const fin=o=>{
     if(o.amount&&p.tipo==='cobro')guardarMov({type:'ingreso',amount:o.amount,cat:'freelance',area:p.area,note:p.n,date:hoy(),hora:ahora(),pend:id,de:p.date||'',cuenta:o.cuenta,fotos:o.fotos||[]});
@@ -221,8 +223,10 @@ function hecho(ref){
 }
 function luego(ref){
   const[k,id]=ref.includes(':')?ref.split(/:(.*)/s):['pend',ref];if(k==='tar'){const[a,b]=id.split(/:(.*)/s);return moverPaso(a,b)}if(k==='soc'||k==='cum')return socialLuego(k,id);
-  hoja(`<span class="tt">¿Cuándo te lo recuerdo?</span><p class="s">La fecha de vencimiento no cambia.</p><div class="stack">${[[1,'Mañana'],[3,'En 3 días'],[7,'En una semana']].map(([n,t])=>`<button class="btn" data-n="${n}">${t}</button>`).join('')}</div>`);
-  $$('[data-n]',dlg).forEach(b=>b.onclick=()=>{cambiar(id,{snooze:mas(hoy(),+b.dataset.n),pos:(uno(id).pos||0)+1});dlg.close();pinta()});
+  const p=uno(id),pago=k==='card'||k==='proy'||p.amount||p.repeat||p.tipo==='papel',man=mas(hoy(),1);
+  hoja(`<div class="bar"><button class="ib" data-x aria-label="Cerrar">×</button><span class="tt">¿Para cuándo?</span><i></i></div><p class="s">${pago?'Lo quito de aquí y vuelve ese día. Su fecha de vencimiento no cambia.':'Lo paso a ese día y lo quito de aquí.'}</p><div class="ch3 cl">${[[1,'Mañana'],[2,fecha(mas(hoy(),2),{weekday:'long'})],[3,fecha(mas(hoy(),3),{weekday:'long'})],[7,'En una semana']].map(([n,t])=>`<button data-n="${n}">${t}</button>`).join('')}</div><div class="fm"><div class="f"><label for="lf">Otra fecha</label><input id="lf" type="date" min="${man}"></div></div>`);
+  const pon=f=>{if(!f||f<man)return;cambiar(id,{snooze:f,pos:(p.pos||0)+1,...(pago?{}:{date:f})});toast(`${pago?'Te lo recuerdo':'Movido'}: ${corta(f).toLowerCase()}`);dlg.close();pinta()};
+  $('[data-x]',dlg).onclick=()=>dlg.close();$$('[data-n]',dlg).forEach(b=>b.onclick=()=>pon(mas(hoy(),+b.dataset.n)));$('#lf').onchange=e=>pon(e.target.value);
 }
 function abrirRef(ref){const[k,id]=ref.includes(':')?ref.split(/:(.*)/s):['pend',ref];k==='card'?location.hash='deuda/'+id:k==='proy'?location.hash='proyecto/'+id:k==='tar'?location.hash='proyecto/'+id.split(':')[0]:k==='soc'||k==='cum'?location.hash='amigos':fPend(id)}
 
@@ -253,7 +257,7 @@ mes(){
   const lim=[mas(t,10),ult].sort()[enMesF(t)?1:0],prox=enRango(t,lim).filter(e=>vf==='todo'||enA(e,vf)),venc=pendientes().filter(p=>p.d<0&&(vf==='todo'||enA(p,vf)));
   const enMes=vm===t.slice(0,7),lista=vsel?por[vsel]||[]:enMes?[...venc,...prox].slice(0,8):ev;
   const n=lista.length,hayAlgo=todos('pend').length+todos('cuenta').length+todos('proyecto').length+todos('mov').length;
-  return cab(mesT+(y!==t.slice(0,4)?' '+y:''),n?`${n} ${n===1?'cosa':'cosas'} ${vsel?'ese día':enMes?'por venir':'en el mes'}`:'Sin pendientes aquí',`<div style="display:flex;gap:8px"><a class="ib" href="#areas" aria-label="Áreas">${ic('areas')}</a>${flechas('mesM')}</div>`)
+  return cab(mesT+(y!==t.slice(0,4)?' '+y:''),n?`${n} ${n===1?'cosa':'cosas'} ${vsel?'ese día':enMes?'por venir':'en el mes'}`:'Sin pendientes aquí',`<div style="display:flex;gap:8px"><button class="ib" data-a="tema" aria-label="${noche()?'Modo día':'Modo noche'}">${ic(noche()?'sol':'luna')}</button>${flechas('mesM')}</div>`)
   +`<div class="chips">${[['todo','Todo'],...ar.map(a=>[a.k,a.n,a.c])].map(([k,l,c])=>`<button class="chip ${vf===k?'on':''}" data-a="filtro" data-k="${k}" aria-pressed="${vf===k}">${c?`<i class="dot" style="background:${c}"></i>`:''}${esc(l)}</button>`).join('')}</div>`
   +`<div class="cal">${L7}${'<span></span>'.repeat(pri)}${dias.map(d=>{const c=[...new Set((por[d]||[]).flatMap(e=>e.areas||[e.area]).map(x=>area(x).c))].slice(0,3);return `<button data-a="dia" data-d="${d}" class="${d===t?'hoy':''} ${d===vsel?'sel':''}" aria-label="${fecha(d)}${c.length?', '+por[d].length+' pendientes':''}"><span>${+d.slice(8)}</span><span class="dots">${c.map(x=>`<i class="dot" style="background:${d===t?W:x}"></i>`).join('')}</span></button>`}).join('')}</div>`
   +(!hayAlgo?bienvenida():viejos().length?`<div class="card pad stack"><div class="b">También encontré en este teléfono</div>${viejos().map(x=>`<button class="btn p" data-a="traer" data-k="${x.k}">Pasar ${esc(x.t)}</button>`).join('')}</div>`:'')
@@ -275,11 +279,11 @@ area(k){
   +`<section><h2>Notas</h2><textarea rows="6" data-nota="${k}" aria-label="Notas de ${esc(a.n)}" placeholder="Ideas, metas, lo que no quieras olvidar…">${esc(uno('nota-'+k)?.text)}</textarea></section>`+hechos(h);
 },
 prioridad(){
-  const ps=pendientes(),t=hoy(),act=ps.filter(p=>!p.snooze||p.snooze<=t),x=act[0],re=ps.filter(p=>p!==x),g=[['Ya',0],['Esta semana',1],['Con tiempo',2],['Sin prisa',3]];
+  const ps=pendientes(),t=hoy(),act=ps.filter(p=>!p.snooze||p.snooze<=t),x=act[0],re=act.filter(p=>p!==x),lu=ps.filter(p=>!act.includes(p)),g=[['Ya',0],['Esta semana',1],['Con tiempo',2],['Sin prisa',3]];
   if(!ps.length)return atras('orbita','Órbita')+cab('Prioridad','Ordenado por fecha e importancia')+vacio('Nada pendiente. Agrega lo que no se te puede pasar.',bot('pend','mas','Agregar pendiente'));
   return atras('orbita','Órbita')+cab('Prioridad','Ordenado por fecha e importancia')
   +(x?`<div class="hot ${x.nivel>0?'calm':''}"><div><div class="b" style="font-size:14px">Primero esto</div><div class="big">${esc(x.n)}</div><div style="font-size:15px">${[x.sub&&esc(x.sub),(cuando(x)||[])[0],x.amount&&peso(x.amount)].filter(Boolean).join(' · ')}</div></div><div class="two"><button data-a="hecho" data-r="${x.ref}">${x.tipo==='cobro'?'Ya me pagaron':x.amount?'Ya pagué':'Hecho'}</button><button data-a="luego" data-r="${x.ref}">Recordar luego</button></div></div>`:'')
-  +g.map(([n,l])=>{const y=re.filter(p=>p.nivel===l);return y.length?`<section><h2>${n}</h2><div class="stack">${y.map(tarea).join('')}</div></section>`:''}).join('')+bot('pend','mas','Agregar pendiente');
+  +g.map(([n,l])=>{const y=re.filter(p=>p.nivel===l);return y.length?`<section><h2>${n}</h2><div class="stack">${y.map(tarea).join('')}</div></section>`:''}).join('')+(lu.length?`<details class="card pad"><summary class="b">Lo moviste para después (${lu.length})</summary>${lu.map(p=>fila('reloj',p.n,'Vuelve: '+corta(p.snooze).toLowerCase(),'',`data-a="abrir" data-r="${p.ref}"`)).join('')}</details>`:'')+bot('pend','mas','Agregar pendiente');
 },
 diario(){
   const t=hoy(),d=uno('diario-'+t)||{},{pri,dias}=celdas(dm);
@@ -316,7 +320,7 @@ ajustes(){
   const im=viejos();
   return atras('areas','Áreas')+cab('Ajustes','Nube, respaldo y áreas')
   +`<section><h2>Nube</h2><div class="card pad stack">${D.user?`<div><div class="b">${esc(D.user.email)}</div><div class="s" id="nube">${esc(textoNube())}</div></div><div class="two"><button class="btn" data-a="sync">Guardar ahora</button><button class="btn" data-a="salir">Cerrar sesión</button></div>`
-   :`<div><div class="b">Respalda todo en tu nube</div><div class="s">Crea tu cuenta para no perder nada y verla en otros equipos. Solo se permite una cuenta: la tuya.</div></div><form id="cta" class="stack"><div class="f"><label for="em">Correo</label><input id="em" type="email" autocomplete="username" autocapitalize="off" required></div><div class="f"><label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required><span class="xs">Mínimo 8 caracteres</span></div><div class="two"><button class="btn p" value="entrar">Entrar</button><button class="btn" value="crear">Crear cuenta</button></div></form>`}</div></section>
+   :`<div><div class="b">Respalda todo en tu nube</div><div class="s">Si ya la creaste y abriste el correo, tu cuenta está lista aunque la página haya marcado error. Solo toca Entrar.</div></div><form id="cta" class="stack"><div class="f"><label for="em">Correo</label><input id="em" type="email" autocomplete="username" autocapitalize="off" required></div><div class="f"><label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required><span class="xs">Mínimo 8 caracteres</span></div><div class="two"><button class="btn p" value="entrar">Entrar</button><button class="btn" value="crear">Crear cuenta</button></div></form>`}</div></section>
   <section><h2>Traer tus datos</h2><div class="card pad stack">${im.length?`<p>Encontré en este teléfono:</p>${im.map(x=>`<button class="btn p" data-a="traer" data-k="${x.k}">Pasar ${esc(x.t)}</button>`).join('')}`:'<p class="s">Si tienes un respaldo de Flujo, Mis Proyectos o de esta app, ábrelo aquí. No se duplica nada.</p>'}<label class="btn">Abrir un respaldo<input type="file" accept=".json,application/json,text/plain" hidden data-sube="resp"></label><button class="btn" data-a="otras">Descargar datos de mis otras apps</button></div></section>
   <section><h2>Respaldo</h2><div class="card pad stack"><p class="s">Incluye todo menos fotos y audios, que se guardan en la nube.</p><button class="btn" data-a="respaldo">Descargar respaldo</button></div></section>
   <section><h2>Datos e historial</h2><div class="card">${liga('datos','Analizar mis datos','Gráficas, SQL y tablas para descargar','','datos')}${liga('vuelta','Historial','Deshacer cualquier cambio','','cambios')}</div></section><section><h2>Áreas</h2><div class="card">${areas(1).map(a=>fila(P[a.k]?a.k:'estrella',a.n,a.oculta?'Oculta':'','',`data-a="area" data-k="${a.k}"`)).join('')}</div></section>`;
@@ -391,8 +395,8 @@ function pinta(){
   const[r,a]=(decodeURIComponent(location.hash.slice(1))||'orbita').split(/\/(.*)/s),k=V[r]?r:'orbita',x=k+'/'+(a||''),y=scrollY,nueva=x!==ultima;
   if(nueva&&son){son.a.pause();son=null}
   $('#v').innerHTML=V[k](a);imgs($('#v'));scrollTo(0,nueva?0:y);ultima=x;
-  const tab={orbita:'orbita',prioridad:'orbita',proyectos:'orbita',proyecto:'orbita',amigos:'orbita',carro:'orbita',cambios:'anotar',datos:'mes',anotar:'anotar',marea:'dinero',ideas:'dinero',deudas:'dinero',deuda:'dinero',plan:'dinero',necesarios:'dinero',ticket:'anotar',diario:'diario',dia:'diario',recordatorios:'diario',avisos:'orbita',dinero:'dinero',gastos:'dinero',presupuesto:'dinero',suscripciones:'dinero',ahorro:'dinero',comparar:'dinero',tarjetas:'dinero',comprobantes:'dinero',categorias:'dinero'}[k]||'mes';
-  document.body.dataset.p=k;$('meta[name=theme-color]').content={orbita:'#0F3B2E',marea:'#E6DEFF',ticket:'#F4F0FF',anotar:'#F4F0FF',proyectos:'#17131F',proyecto:'#17131F'}[k]||'#EFEAFB';
+  const tab={orbita:'orbita',prioridad:'orbita',proyectos:'orbita',proyecto:'orbita',amigos:'orbita',carro:'orbita',cambios:'anotar',registro:'orbita',datos:'mes',anotar:'anotar',marea:'dinero',ideas:'dinero',deudas:'dinero',deuda:'dinero',plan:'dinero',necesarios:'dinero',ticket:'anotar',diario:'diario',dia:'diario',recordatorios:'diario',avisos:'orbita',dinero:'dinero',gastos:'dinero',presupuesto:'dinero',suscripciones:'dinero',ahorro:'dinero',comparar:'dinero',tarjetas:'dinero',comprobantes:'dinero',categorias:'dinero'}[k]||'mes';
+  document.body.dataset.p=k;cielo();$('meta[name=theme-color]').content=noche()?'#05030B':{mes:'#D3E4FF',orbita:'#0F3B2E',marea:'#E6DEFF',ticket:'#F4F0FF',anotar:'#F4F0FF',proyectos:'#17131F',proyecto:'#17131F'}[k]||'#EFEAFB';
   if(nueva){const v=$('#v');v.classList.remove('ent');void v.offsetWidth;v.classList.add('ent')}
   $('#nav').innerHTML=[['orbita','Órbita'],['dinero','Dinero'],['anotar','Anotar'],['mes','Mes'],['diario','Diario']].map(([h,l])=>`<a href="#${h}" class="${tab===h?'on':''} ${h==='anotar'?'gr':''}" ${tab===h?'aria-current="page"':''}>${ic(h,'currentColor',h==='anotar'?28:24)}<span>${l}</span></a>`).join('');
   if(H[k])H[k](a);
@@ -414,7 +418,7 @@ const G={
   km:()=>formulario({t:'Kilometraje',v:aj(),campos:[['km','Kilómetros que marca tu carro','n']],guardar:o=>{if(!o.km)return 'Escribe los kilómetros';poner('km',{date:hoy(),km:o.km});cambiarAj(o)}}),
   tk:d=>{const p=uno(d.k);cambiar(d.k,{tasks:p.tasks.map((t,i)=>i===+d.i?{...t,done:!t.done}:t)});pinta()},
   tkE:d=>{const p=uno(d.k);formulario({t:'Tarea',v:{t:p.tasks[d.i].t},campos:[['t','Tarea','largo']],guardar:o=>{if(!o.t)return 'Escribe la tarea';cambiar(d.k,{tasks:uno(d.k).tasks.map((t,i)=>i===+d.i?{...t,t:o.t}:t)})},borrar:()=>cambiar(d.k,{tasks:uno(d.k).tasks.filter((_,i)=>i!==+d.i)})})},
-  animo:d=>{const a=uno('diario-'+d.d);diarioC(d.d,{mood:a?.mood===+d.l?null:+d.l});pinta()},
+  animo:d=>{const a=uno('diario-'+d.d),q=a?.mood===+d.l;diarioC(d.d,{mood:q?null:+d.l});pinta();if(!q){const b=$('.moods .on');if(b){b.classList.add('an','m'+d.l);try{navigator.vibrate?.(8)}catch(e){}}}},
   grabar:d=>grabar(d.d),oir:(d,b)=>oir(b),
   quitaAudio:d=>{const a=uno('diario-'+d.d),v=a.audios;hoja(`<span class="tt">¿Borrar este audio?</span><p class="s">También se borra su texto.</p><div class="two"><button class="btn" data-no>Cancelar</button><button class="btn d" data-si>Borrar</button></div>`);$('[data-no]',dlg).onclick=()=>dlg.close();$('[data-si]',dlg).onclick=()=>{diarioC(d.d,{audios:v.filter((_,i)=>i!==+d.i)});dlg.close();pinta()}},
   verFoto:d=>{hoja(`<img data-f="${d.f}" alt="Foto" style="width:100%;border-radius:14px"><div class="two"><button class="btn" data-no>Cerrar</button><button class="btn d" data-si>Quitar foto</button></div>`);$('[data-no]',dlg).onclick=()=>dlg.close();$('[data-si]',dlg).onclick=()=>{const a=uno('diario-'+d.d);diarioC(d.d,{[d.k]:a[d.k].filter((_,i)=>i!==+d.i)});dlg.close();pinta()}},
@@ -452,8 +456,10 @@ document.addEventListener('submit',async e=>{
   if(f.dataset.nt){const i=$('input',f),v=i.value.trim();if(!v)return;const id=f.dataset.nt;cambiar(id,{tasks:[...uno(id).tasks,{id:uid(),t:v,done:false}]});pinta();$('[data-nt] input').focus()}
   if(f.id==='cta'){
     const email=$('#em').value.trim(),password=$('#pw').value,crear=e.submitter?.value==='crear',bs=$$('button',f);bs.forEach(b=>b.disabled=true);
-    const{data,error}=crear?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});bs.forEach(b=>b.disabled=false);
+    const{data,error}=crear?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});bs.forEach(b=>b.disabled=false);
     if(error){const m=error.message;return toast(/Invalid login/i.test(m)?'Correo o contraseña incorrectos':/not confirmed/i.test(m)?'Primero confirma tu cuenta desde el correo que te llegó':/fetch|network/i.test(m)?'Sin internet':/Database error|dueño/i.test(m)?'Esta app ya tiene una cuenta. Usa Entrar':/already/i.test(m)?'Ese correo ya tiene cuenta. Usa Entrar':/rate/i.test(m)?'Demasiados intentos. Espera una hora':m)}
+    if(crear&&data.user&&!data.user.identities?.length)return hoja('<span class="tt">Tu cuenta ya existe</span><p>Ese correo ya está confirmado. Escribe tu contraseña y toca <b>Entrar</b>.</p>');
+    if(!crear){toast('Listo, ya entraste. Subiendo tus datos…');return pinta()}
     if(crear&&!data.session)hoja('<span class="tt">Revisa tu correo</span><p>Abre el enlace de confirmación y regresa aquí para entrar.</p><p class="s">Si la página del enlace marca error, no pasa nada: tu cuenta queda confirmada.</p>');
   }
 });
