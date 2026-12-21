@@ -8,3 +8,4 @@ App personal para el teléfono. **Hoy** (antes Órbita) muestra proyectos, plane
 - `supabase/migrations` tiene la estructura de la base. La llave que aparece en `datos.js` es la pública; cada renglón solo lo ve su dueño.
 - Al publicar un cambio hay que subir el número de `CACHE` en `sw.js` para que el teléfono lo tome.
 - La app anterior, Mis Proyectos, está en la rama `mis-proyectos-original`.
+- Antes de cada publicación corre `python3 version.py`: sube la versión de los archivos para que el teléfono baje la nueva.
