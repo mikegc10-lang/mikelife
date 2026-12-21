@@ -1,6 +1,6 @@
 # Mi vida
 
-App personal para el teléfono. **Órbita** muestra proyectos, planes y recordatorios del día; los pagos solo entran cuando urgen. **Dinero** dice cuánto tienes, debes y necesitas. **Anotar** registra todo y permite deshacer. También hay mes, proyectos por días, amigos, auto en 3D, diario y datos para analizar.
+App personal para el teléfono. **Hoy** (antes Órbita) muestra proyectos, planes y recordatorios del día; los pagos solo entran cuando urgen. **Dinero** dice cuánto tienes, debes y necesitas. **Anotar** registra todo y permite deshacer. También hay mes, proyectos por días, amigos, auto en 3D, diario y datos para analizar.
 
 - Funciona sin internet. Todo se guarda en el teléfono y se copia a Supabase al iniciar sesión.
 - `datos.js` guarda, sincroniza y lleva el historial para deshacer; `app.js` pantallas base; `vivo.js` cálculos y lectura de frases; `control.js` gastos, suscripciones, presupuesto y avisos; `deudas.js` Dinero y deudas; `vida.js` Órbita, Proyectos y Amigos; `anotar.js` Anotar; `auto.js` Auto; `analiza.js` explorador y descargas; `mas.js` registro, detalle de gastos, frases y modo noche; `arranque.js` inicia todo.

@@ -128,7 +128,7 @@ Object.assign(G,{
   subSube:d=>{const p=uno(d.k),v=subio(p);if(v){cambiar(d.k,{amount:v,antes:p.amount});toast('Actualizada')}pinta()},
   uso:d=>formulario({t:'¿Cuánto la usas?',v:uno(d.k),campos:[['usos','Veces al mes, más o menos','n',{ph:'Ej. 12. Pon 0 si ya no la usas'}]],guardar:o=>{cambiar(d.k,o)}}),
   subCan:d=>{const p=uno(d.k);hoja(`<span class="tt">Cancelar ${esc(p.n)}</span><p>Te ahorras ${peso(Math.round(mensual(p)*12))} al año. Yo no puedo cancelarla por ti: se hace en la página o app del servicio.</p><div class="stack"><button class="btn p" data-r="1">Recordármelo antes del cobro</button><button class="btn" data-r="2">Ya la cancelé</button><button class="btn" data-r="0">Mejor no</button></div>`);
-    $$('[data-r]',dlg).forEach(b=>b.onclick=()=>{if(b.dataset.r==='1'){const f=p.date?mas(p.date,-2):mas(hoy(),1);poner('pend',{n:'Cancelar '+p.n,tipo:'tarea',area:'dinero',date:f<hoy()?hoy():f,repeat:'',imp:true,note:`Ahorras ${peso(Math.round(mensual(p)*12))} al año`,done:false,fotos:[]});toast('Ya gira en tu Órbita')}if(b.dataset.r==='2'){cambiar(d.k,{done:true,hecho:hoy()});toast('Una menos')}dlg.close();pinta()})}
+    $$('[data-r]',dlg).forEach(b=>b.onclick=()=>{if(b.dataset.r==='1'){const f=p.date?mas(p.date,-2):mas(hoy(),1);poner('pend',{n:'Cancelar '+p.n,tipo:'tarea',area:'dinero',date:f<hoy()?hoy():f,repeat:'',imp:true,note:`Ahorras ${peso(Math.round(mensual(p)*12))} al año`,done:false,fotos:[]});toast('Listo, está en Hoy')}if(b.dataset.r==='2'){cambiar(d.k,{done:true,hecho:hoy()});toast('Una menos')}dlg.close();pinta()})}
 });
 
 /* ---------- 3. Presupuesto ---------- */
@@ -207,7 +207,7 @@ function avisos(todosLos){
 const filaA=a=>`<div class="task ${a.n===0?'late':''}" style="padding-left:14px;gap:10px${a.v?';opacity:.6':''}">${ic(a.i,a.n===0?'#B3261E':A)}<button class="g" ${a.at}><div class="b">${esc(a.t)}</div><div class="xs">${esc(a.d)}</div></button>${a.v?'':`<button class="btn" style="min-height:44px;padding:0 12px;font-size:14px" data-a="visto" data-k="${esc(a.k)}" data-s="${esc(a.s)}" aria-label="Marcar visto: ${esc(a.t)}">Visto</button>`}</div>`;
 V.avisos=()=>{
   const t=avisos(1),n=t.filter(a=>!a.v),v=t.filter(a=>a.v),g=aj().avisos||[7,3,1];
-  return atras('orbita','Órbita')+cab('Avisos',n.length?`${n.length} por ver`:'Nada urgente por ahora')+(n.length?`<div class="stack">${n.map(filaA).join('')}</div>`:'')
+  return atras('orbita','Hoy')+cab('Avisos',n.length?`${n.length} por ver`:'Nada urgente por ahora')+(n.length?`<div class="stack">${n.map(filaA).join('')}</div>`:'')
   +`<section><h2>¿Con cuánto tiempo te aviso?</h2><div class="ch3 cl">${AVD.map(x=>`<button data-a="avd" data-n="${x}" class="${g.includes(x)?'on':''}" aria-pressed="${g.includes(x)}">${x===1?'1 día':x+' días'}</button>`).join('')}</div><p class="xs" style="margin-top:8px">El mismo día siempre te aviso. En cada pago puedes poner uno distinto.</p></section>`
   +`<div class="card pad stack"><div><div class="b">Que suene tu iPhone</div><p class="s">La app solo avisa cuando la abres. Para que suene aunque esté cerrada, pasa tus vencimientos de los próximos 90 días al Calendario, con estas mismas alarmas. Repítelo cuando agregues pagos.</p></div>${bot('ics','mes','Pasar al Calendario')}</div>`+(v.length?`<section><h2>Ya vistos</h2><div class="stack">${v.map(filaA).join('')}</div></section>`:'');
 };

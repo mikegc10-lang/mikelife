@@ -69,7 +69,7 @@ function pendientes(){
   for(const c of todos('cuenta'))if(c.tipo==='credito'&&c.saldo>0&&(c.diaPago||c.planP?.m)){const f=c.diaPago?diaPago(c):c.planP.f<t0?t0:c.planP.f,m=montoC(c,f);if(m===0)continue;
     o.push({ref:'card:'+c.id,n:'Pagar '+c.n,area:'dinero',areas:['dinero'],tipo:'pago',date:f,amount:m,am2:c.pago?Math.min(+c.pago,+c.saldo):'',repeat:c.diaPago?'mensual':'',dia:+c.diaPago||0,imp:true,snooze:c.snooze,pos:c.pos})}
   for(const p of todos('proyecto'))if(p.status==='activo'){const ts=(p.tasks||[]).filter(t=>!t.done);
-    for(const t of ts)if(t.date&&dif(t0,t.date)<=14)o.push({ref:'tar:'+p.id+':'+t.id,n:t.t,sub:p.n,area:'proyectos',areas:['proyectos'],tipo:'paso',date:t.date<t0?t0:t.date,atr:t.date<t0,min:t.min,quien:t.quien});
+    for(const t of ts)if(t.date&&dif(t0,t.date)<=14)o.push({ref:'tar:'+p.id+':'+t.id,n:t.t,sub:p.n,area:'proyectos',areas:['proyectos'],tipo:'paso',date:t.date<t0?t0:t.date,atr:t.date<t0,min:t.min,quien:t.quien,hora:t.date===t0?t.hora:''});
     if(p.due)o.push({ref:'proy:'+p.id,n:ts[0]?ts[0].t:p.n,sub:p.n,area:'proyectos',areas:['proyectos'],tipo:'entrega',date:p.due,imp:p.imp,entrega:'Entrega: '+p.n,snooze:p.snooze,pos:p.pos})}
   if(typeof socialP==='function')o.push(...socialP());
   const km=+aj().km||0;
@@ -280,8 +280,8 @@ area(k){
 },
 prioridad(){
   const ps=pendientes(),t=hoy(),act=ps.filter(p=>!p.snooze||p.snooze<=t),x=act[0],re=act.filter(p=>p!==x),lu=ps.filter(p=>!act.includes(p)),g=[['Ya',0],['Esta semana',1],['Con tiempo',2],['Sin prisa',3]];
-  if(!ps.length)return atras('orbita','Órbita')+cab('Prioridad','Ordenado por fecha e importancia')+vacio('Nada pendiente. Agrega lo que no se te puede pasar.',bot('pend','mas','Agregar pendiente'));
-  return atras('orbita','Órbita')+cab('Prioridad','Ordenado por fecha e importancia')
+  if(!ps.length)return atras('orbita','Hoy')+cab('Prioridad','Ordenado por fecha e importancia')+vacio('Nada pendiente. Agrega lo que no se te puede pasar.',bot('pend','mas','Agregar pendiente'));
+  return atras('orbita','Hoy')+cab('Prioridad','Ordenado por fecha e importancia')
   +(x?`<div class="hot ${x.nivel>0?'calm':''}"><div><div class="b" style="font-size:14px">Primero esto</div><div class="big">${esc(x.n)}</div><div style="font-size:15px">${[x.sub&&esc(x.sub),(cuando(x)||[])[0],x.amount&&peso(x.amount)].filter(Boolean).join(' · ')}</div></div><div class="two"><button data-a="hecho" data-r="${x.ref}">${x.tipo==='cobro'?'Ya me pagaron':x.amount?'Ya pagué':'Hecho'}</button><button data-a="luego" data-r="${x.ref}">Recordar luego</button></div></div>`:'')
   +g.map(([n,l])=>{const y=re.filter(p=>p.nivel===l);return y.length?`<section><h2>${n}</h2><div class="stack">${y.map(tarea).join('')}</div></section>`:''}).join('')+(lu.length?`<details class="card pad"><summary class="b">Lo moviste para después (${lu.length})</summary>${lu.map(p=>fila('reloj',p.n,'Vuelve: '+corta(p.snooze).toLowerCase(),'',`data-a="abrir" data-r="${p.ref}"`)).join('')}</details>`:'')+bot('pend','mas','Agregar pendiente');
 },
@@ -395,10 +395,10 @@ function pinta(){
   const[r,a]=(decodeURIComponent(location.hash.slice(1))||'orbita').split(/\/(.*)/s),k=V[r]?r:'orbita',x=k+'/'+(a||''),y=scrollY,nueva=x!==ultima;
   if(nueva&&son){son.a.pause();son=null}
   $('#v').innerHTML=V[k](a);imgs($('#v'));scrollTo(0,nueva?0:y);ultima=x;
-  const tab={orbita:'orbita',prioridad:'orbita',proyectos:'orbita',proyecto:'orbita',amigos:'orbita',carro:'orbita',cambios:'anotar',registro:'orbita',datos:'mes',anotar:'anotar',marea:'dinero',ideas:'dinero',deudas:'dinero',deuda:'dinero',plan:'dinero',necesarios:'dinero',ticket:'anotar',diario:'diario',dia:'diario',recordatorios:'diario',avisos:'orbita',dinero:'dinero',gastos:'dinero',presupuesto:'dinero',suscripciones:'dinero',ahorro:'dinero',comparar:'dinero',tarjetas:'dinero',comprobantes:'dinero',categorias:'dinero'}[k]||'mes';
+  const tab0={agenda:'agenda',orbita:'orbita',prioridad:'orbita',proyectos:'orbita',proyecto:'orbita',amigos:'orbita',carro:'orbita',cambios:'anotar',registro:'orbita',datos:'mes',anotar:'anotar',marea:'dinero',ideas:'dinero',deudas:'dinero',deuda:'dinero',plan:'dinero',necesarios:'dinero',ticket:'anotar',diario:'diario',dia:'diario',recordatorios:'diario',avisos:'orbita',dinero:'dinero',gastos:'dinero',presupuesto:'dinero',suscripciones:'dinero',ahorro:'dinero',comparar:'dinero',tarjetas:'dinero',comprobantes:'dinero',categorias:'dinero'}[k]||'mes',tab=tab0==='dinero'?'':tab0;
   document.body.dataset.p=k;cielo();$('meta[name=theme-color]').content=noche()?'#05030B':{mes:'#D3E4FF',orbita:'#0F3B2E',marea:'#E6DEFF',ticket:'#F4F0FF',anotar:'#F4F0FF',proyectos:'#17131F',proyecto:'#17131F'}[k]||'#EFEAFB';
   if(nueva){const v=$('#v');v.classList.remove('ent');void v.offsetWidth;v.classList.add('ent')}
-  $('#nav').innerHTML=[['orbita','Órbita'],['dinero','Dinero'],['anotar','Anotar'],['mes','Mes'],['diario','Diario']].map(([h,l])=>`<a href="#${h}" class="${tab===h?'on':''} ${h==='anotar'?'gr':''}" ${tab===h?'aria-current="page"':''}>${ic(h,'currentColor',h==='anotar'?28:24)}<span>${l}</span></a>`).join('');
+  $('#nav').innerHTML=[['orbita','Hoy'],['agenda','Agenda'],['anotar','Anotar'],['mes','Mes'],['diario','Diario']].map(([h,l])=>`<a href="#${h}" class="${tab===h?'on':''} ${h==='anotar'?'gr':''}" ${tab===h?'aria-current="page"':''}>${ic(h,'currentColor',h==='anotar'?28:24)}<span>${l}</span></a>`).join('');
   if(H[k])H[k](a);
 }
 addEventListener('hashchange',()=>{if(dlg.open&&!dlg.dataset.fijo)dlg.close();pinta()});
