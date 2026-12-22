@@ -320,3 +320,20 @@ html.noche,html.noche:has(body[data-p=mes]){background:#05030B}
 .cumg{overflow:hidden}
 .noche .lado a{background:rgba(255,255,255,.12)}.noche :is(.tm,.hrs,.ag7 button,.tips .pri,.sue input,.otra input){background:var(--cr);color:var(--ink)}.noche .tips button:not(.pri){background:rgba(255,255,255,.05)}.noche .sl{border-color:rgba(255,255,255,.07)}.noche .sl.hh{border-color:rgba(255,255,255,.14)}.noche .turno{background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 8px,rgba(255,255,255,.06) 8px 16px)}.noche .gr4 .on,.noche .ag7 .on{background:#F1EAFF;color:#17131F}.noche .ag7 .on b,.noche .ag7 .on span{color:#17131F}
 #map .lado svg{position:static;width:20px;height:20px;inset:auto}
+
+/* ---------- v10: Agenda minimal, barra nueva ---------- */
+.ah{display:flex;align-items:center;justify-content:space-between}.ah h1{font-size:34px}
+.tg{display:flex;background:var(--soft);border-radius:20px;padding:3px}.tg button{width:40px;height:38px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:var(--mut)}.tg .on{background:var(--ink);color:#fff}
+.afr{font-size:14px;line-height:1.3;color:var(--mut);text-align:left;margin-top:-10px;min-height:32px;font-style:italic}
+.a7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.a7 button{background:#fff;border-radius:16px;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);position:relative;text-transform:uppercase}.a7 b{font-size:19px;color:var(--ink)}.a7 i{position:absolute;bottom:4px;width:5px;height:5px;border-radius:3px;background:var(--acc)}.a7 .on{background:var(--ink)}.a7 .on b,.a7 .on span{color:#fff}.a7 .on i{background:#fff}
+.aca{background:#fff;border-radius:26px;padding:0 0 10px;box-shadow:0 1px 0 rgba(37,18,63,.05)}
+.bnd{position:sticky;top:0;z-index:6;display:flex;gap:8px;overflow-x:auto;padding:12px 12px 10px;background:inherit;border-radius:26px 26px 0 0;scrollbar-width:none;align-items:center}.bnd::-webkit-scrollbar{display:none}
+.amas{flex:0 0 44px;height:44px;border-radius:14px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center}
+.fi{flex:0 0 auto;max-width:170px;min-height:44px;padding:0 14px 0 12px;border-radius:14px;background:#F4F0FF;border-left:5px solid var(--c);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.fi.sel{background:var(--ink);color:#fff}
+.fi.fan{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 12px 28px rgba(37,18,63,.35);background:#fff;color:var(--ink)}.fi.fan[data-h]:after{content:" · " attr(data-h);color:var(--acc)}
+.gch{flex:0 0 auto;margin-left:auto;min-width:44px;height:44px;border-radius:14px;border:1.5px solid #DDD3EE;font-size:13px;font-weight:700;color:var(--mut)}
+.hin{text-align:center;font-size:13px;font-weight:600;color:var(--acc);margin:0 0 6px}
+.aca .hrs{border-radius:0;margin:0 10px;background:none}.aca .sl{border-top:1px solid #F1ECF8}.aca .sl.hh{border-top-color:#E2D9F0}.aca .sl span{left:0;font-size:12px;font-weight:600;color:#A69BBB;width:22px;text-align:right}.aca .sl.over{background:rgba(91,47,166,.12)}.aca .bq2{left:32px;border-radius:12px}.aca .bq2 span{font-size:11px}.aca .turno{left:28px}
+.preg{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-bottom:-4px}
+.fij{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fij a{background:#241E2D;color:#F1EAFF;border-radius:18px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600}
+.noche :is(.a7 button,.aca){background:var(--cr)}.noche .fi{background:rgba(255,255,255,.08);color:var(--ink)}.noche .fi.sel,.noche .a7 .on,.noche .tg .on,.noche .amas{background:#F1EAFF;color:#17131F}.noche .a7 .on b,.noche .a7 .on span{color:#17131F}.noche .aca .sl{border-color:rgba(255,255,255,.06)}.noche .aca .sl.hh{border-color:rgba(255,255,255,.12)}.noche .gch{border-color:rgba(255,255,255,.2)}

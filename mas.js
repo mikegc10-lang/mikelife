@@ -53,7 +53,7 @@ function registro(){
 const hechosHoy=()=>registro().filter(x=>x.f===hoy()&&x.t==='hecho').length;
 V.registro=()=>{
   const l=registro(),L=mas(hoy(),-6),s=l.filter(x=>x.f>=L),he=s.filter(x=>x.t==='hecho').length,ho=suma(todos('tiempo').filter(t=>t.date>=L),t=>t.h);
-  return atras('orbita','Hoy')+cab('Registro',l.length?`${l.length.toLocaleString('es-MX')} cosas guardadas`:'Aquí queda todo lo que haces')+`<div class="med">${[[he,'hechas en 7 días'],[peso(Math.round(suma(todos('mov').filter(m=>m.type==='gasto'&&m.date>=L&&!['pago-tarjeta','ahorro'].includes(m.cat)),m=>m.amount))),'gastado en 7 días'],[ho.toFixed(1)+' h','en tus proyectos']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
+  return atras('proyectos','Proyectos')+cab('Registro',l.length?`${l.length.toLocaleString('es-MX')} cosas guardadas`:'Aquí queda todo lo que haces')+`<div class="med">${[[he,'hechas en 7 días'],[peso(Math.round(suma(todos('mov').filter(m=>m.type==='gasto'&&m.date>=L&&!['pago-tarjeta','ahorro'].includes(m.cat)),m=>m.amount))),'gastado en 7 días'],[ho.toFixed(1)+' h','en tus proyectos']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
   <div class="f"><input id="rq" value="${esc(rQ)}" placeholder="Buscar en todo" aria-label="Buscar en el registro" autocomplete="off"></div><div class="chips">${RF.map(([k,n])=>`<button class="chip ${rF===k?'on':''}" data-a="rF" data-k="${k}" aria-pressed="${rF===k}">${n}</button>`).join('')}</div><div id="rl" class="stack" style="gap:18px"></div>`;
 };
 function regPinta(){
