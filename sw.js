@@ -1,5 +1,5 @@
-const VER='10',CACHE='mikelife-'+VER;
-const SHELL=['./', './index.html', './auto3d.js', './titulo.woff2', './mono.woff2', './mono5.woff2', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './estilo.css?v=10', './supabase.js?v=10', './datos.js?v=10', './app.js?v=10', './vivo.js?v=10', './control.js?v=10', './deudas.js?v=10', './vida.js?v=10', './anotar.js?v=10', './auto.js?v=10', './analiza.js?v=10', './mas.js?v=10', './agenda.js?v=10', './arranque.js?v=10'];
+const VER='11',CACHE='mikelife-'+VER;
+const SHELL=['./', './index.html', './auto3d.js', './titulo.woff2', './mono.woff2', './mono5.woff2', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './estilo.css?v=11', './supabase.js?v=11', './datos.js?v=11', './app.js?v=11', './vivo.js?v=11', './control.js?v=11', './deudas.js?v=11', './vida.js?v=11', './anotar.js?v=11', './auto.js?v=11', './analiza.js?v=11', './mas.js?v=11', './agenda.js?v=11', './arranque.js?v=11'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&/^(mikelife|mis-proyectos)/.test(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data==='ya')self.skipWaiting()});
