@@ -8,7 +8,7 @@ a=open('arranque.js').read();a=re.sub(r"window.VER='\d+';",'',a);open('arranque.
 h=re.sub(r'(src|href)="([a-z0-9]+\.(?:js|css))(?:\?[vh]=[0-9a-z]+)?"',lambda m:f'{m.group(1)}="{m.group(2)}?h={hs(m.group(2))}"',h)
 open('index.html','w').write(h)
 files=re.findall(r'(?:src|href)="([a-z0-9]+\.(?:js|css)\?h=[0-9a-f]+)"',h)
-fijos=['./'+f+'?h='+hs(f) for f in ['auto3d.js','titulo.woff2','mono.woff2','mono5.woff2','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']]
+fijos=['./'+f+'?h='+hs(f) for f in ['titulo.woff2','mono.woff2','mono5.woff2','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']]
 sw=f"""const VER='{v}',CACHE='mikelife-'+VER;
 const SHELL={fijos+['./'+f for f in files]!r};
 /* Solo baja lo que cambió (cada archivo lleva su huella), uno por uno y con reintentos: sirve con internet lento. */
@@ -26,7 +26,7 @@ self.addEventListener('fetch',e=>{{
   if(r.mode==='navigate')return e.respondWith((async()=>{{
     const c=await caches.open(CACHE),red=fetch(new URL('./index.html',location).href,{{cache:'no-store'}}).then(n=>{{if(n.ok)c.put('./index.html',n.clone());return n}});
     try{{return await Promise.race([red,new Promise((_,no)=>setTimeout(no,4000))])}}catch(x){{const h=await c.match('./index.html')||await caches.match('./index.html',{{ignoreSearch:true}});if(h)return h;try{{return await red}}catch(y){{return new Response(SIN,html())}}}}}})());
-  e.respondWith((async()=>{{const h=await caches.match(r)||(!u.search&&await caches.match(r,{{ignoreSearch:true}}));if(h)return h;try{{const n=await fetch(r);if(n.ok&&u.search)(await caches.open(CACHE)).put(r,n.clone());return n}}catch(x){{return new Response('',{{status:504}})}}}})());
+  e.respondWith((async()=>{{const h=await caches.match(r)||(!u.search&&await caches.match(r,{{ignoreSearch:true}}));if(h)return h;try{{const n=await fetch(r);if(n.ok)(await caches.open(CACHE)).put(r,n.clone());return n}}catch(x){{return new Response('',{{status:504}})}}}})());
 }});
 """
 open('sw.js','w').write(sw);print('versión',v)
