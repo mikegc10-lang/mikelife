@@ -1,7 +1,7 @@
 'use strict';
 /* Agenda: a la izquierda lo que toca, a la derecha las 24 horas. */
 P.agenda='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/>';P.alarma='<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.500 2M5 4L2.500 6.500M19 4l2.500 2.500"/>';
-const GR=[15,30,45,60],gran=()=>+aj().gran||30,PXS=46,pxm=()=>PXS/gran();
+const GR=[15,30,45,60],gran=()=>+aj().gran||30,PXS=58,pxm=()=>PXS/gran();
 let agD='';const agF=()=>agD&&agD>=hoy()?agD:hoy();
 const aMin=h=>{if(!h)return null;const[a,b]=h.split(':').map(Number);return a*60+b},aHor=m=>p2(Math.floor(m/60)%24)+':'+p2(m%60);
 const h12=h=>{const m=aMin(h),a=Math.floor(m/60);return `${a%12||12}:${p2(m%60)} ${a<12?'a. m.':'p. m.'}`};
@@ -23,8 +23,9 @@ V.agenda=()=>{
   const h=hoy(),f=agF(),ds=Array.from({length:7},(_,i)=>mas(h,i)),m=metaDe(f),ac=todos('proyecto').filter(p=>p.status==='activo'),ts=temas(f).filter(x=>!x.sig||ac.length<2||x.p?.id===m),bs=bloques(f),tu=diaTipo(f)==='turno',F_=FRA[fraseI()];
   return `<div class="ah"><h1>Agenda</h1><div class="tg" role="group" aria-label="Modo"><button data-a="temaP" data-k="dia" class="${noche()?'':'on'}" aria-label="Modo de día" aria-pressed="${!noche()}">${ic('sol','currentColor',18)}</button><button data-a="temaP" data-k="noche" class="${noche()?'on':''}" aria-label="Modo oscuro" aria-pressed="${noche()}">${ic('luna','currentColor',18)}</button></div></div>
   ${aj().sinFra?'':`<button class="afr" data-a="frase">${esc(F_[0])}</button>`}
-  <div class="a7">${ds.map(d=>`<button data-a="agD" data-d="${d}" class="${d===f?'on':''}" aria-pressed="${d===f}" aria-label="${fecha(d)}"><span>${fecha(d,{weekday:'narrow'})}</span><b>${+d.slice(8)}</b>${bloques(d).length||pasosDe(d).length?'<i></i>':''}</button>`).join('')}</div>
-  <div class="aca"><div class="bnd" id="bnd"><button class="amas" data-a="agN" aria-label="Agregar actividad">${ic('mas','currentColor',22)}</button>${ts.map(x=>`<button class="fi ${agSel===x.id?'sel':''}" data-i="${x.id}" style="--c:${x.p?linP(x.p.id):'#F7D774'}" aria-label="${esc(x.n)}, ${x.min} minutos. Arrástrala a una hora o tócala y luego toca la hora">${esc(x.n)}</button>`).join('')||(bs.length?'':'<span class="xs">Toca + para agregar</span>')}<button class="gch" data-a="granC" aria-label="Dividir cada ${gran()} minutos">${gran()}′</button></div>
+  <div class="a7">${ds.map(d=>`<button data-a="agD" data-d="${d}" class="${d===f?'on':''}" aria-pressed="${d===f}" aria-label="${fecha(d)}"><span>${fecha(d,{weekday:'narrow'})}</span><b>${+d.slice(8)}</b>${bloques(d).length||pasosDe(d).length?'<i></i>':''}${diaTipo(d)!=='turno'?`<em class="t-${diaTipo(d)}"></em>`:''}</button>`).join('')}</div>
+  <button class="adi" data-a="miDia" data-d="${f}"><span><b>${f===h?'Hoy':fecha(f,{weekday:'long'})}</b> · ${DT[diaTipo(f)]}${tu?' de 10 a 22':''}</span><em>Mi día ›</em></button>
+  <div class="aca"><div class="bnd" id="bnd"><button class="amas" data-a="agN" aria-label="Agregar actividad">${ic('mas','currentColor',22)}</button><div class="bsc">${ts.map(x=>`<button class="fi ${agSel===x.id?'sel':''}" data-i="${x.id}" style="--c:${x.p?linP(x.p.id):'#F7D774'}" aria-label="${esc(x.n)}, ${x.min} minutos. Arrástrala a una hora o tócala y luego toca la hora">${esc(x.n)}</button>`).join('')||(bs.length?'':'<span class="xs">Toca + para agregar</span>')}</div><button class="gch" data-a="granC" aria-label="Ver la agenda cada ${gran()===60?'hora':gran()+' minutos'}. Cambiar">${ic('reloj','currentColor',16)}<span>${gran()===60?'1 h':gran()+'′'}</span></button></div>
   ${agSel?'<p class="hin">Toca la hora donde va</p>':''}
   <div class="hrs" id="hrs" style="height:${24*60*pxm()}px">${tu?`<div class="turno" style="top:${600*pxm()}px;height:${720*pxm()}px"></div>`:''}${Array.from({length:24*60/gran()},(_,i)=>{const t=i*gran();return `<div class="sl ${t%60?'':'hh'}" data-m="${t}" style="top:${t*pxm()}px;height:${gran()*pxm()}px">${t%60?'':`<span>${t/60}</span>`}</div>`}).join('')}${f===h?`<i class="ya" style="top:${(new Date().getHours()*60+new Date().getMinutes())*pxm()}px"></i>`:''}${bs.map(b=>`<div class="bq2 ${b.done?'ok':''} ${b.min*pxm()<40?'ch':''}" data-k="${b.k}" data-i="${b.id}" role="button" tabindex="0" aria-label="${esc(b.n)}, ${h12(b.h)}, ${b.min} minutos" style="top:${aMin(b.h)*pxm()}px;height:${Math.max(26,b.min*pxm()-3)}px;--c:${b.c}"><b>${esc(b.n)}</b><span>${b.h}</span></div>`).join('')}</div></div>`;
 };
@@ -51,7 +52,14 @@ H.agenda=()=>{
   });
 };
 function pone(id,h){const x=temas(agF()).find(y=>y.id===id);agSel='';if(!x)return pinta();x.pend?ponHora('pend',x.pend.id,h):ponHora('tar',x.p.id+':'+x.t.id,h,{date:agF()});toast(h12(h));pinta()}
-G.granC=()=>{const i=GR.indexOf(gran());J.no=1;cambiarAj({gran:GR[(i+1)%GR.length]});J.no=0;H.agenda.ya=0;pinta()};
+G.granC=()=>{hoja(`<span class="tt">¿Cómo quieres ver tu agenda?</span><div class="stack">${GR.map(g=>`<button class="btn ${g===gran()?'p':''}" data-g="${g}" aria-pressed="${g===gran()}">${g===60?'Por hora':'Cada '+g+' minutos'}</button>`).join('')}</div>`);$$('[data-g]',dlg).forEach(b=>b.onclick=()=>{J.no=1;cambiarAj({gran:+b.dataset.g});J.no=0;H.agenda.ya=0;dlg.close();pinta()})};
+/* Mi día: cómo es este día y a qué otros días aplicarlo */
+G.miDia=d=>{const f=d.d,ds=Array.from({length:21},(_,i)=>mas(hoy(),i));let t=diaTipo(f);const sel=new Set([f]);
+  const dib=()=>{hoja(`<span class="tt">${f===hoy()?'Hoy':fecha(f,{weekday:'long',day:'numeric'})}, ¿qué día es?</span><div class="seg">${Object.entries(DT).map(([k,l])=>`<button data-t="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
+   <p class="s" style="margin:14px 0 8px">¿Qué otros días son ${DT[t].toLowerCase()}? Tócalos.</p><div class="mdg">${ds.map(x=>`<button data-x="${x}" class="${sel.has(x)?'on':''} t-${diaTipo(x)}" aria-pressed="${sel.has(x)}" aria-label="${fecha(x)}, hoy es ${DT[diaTipo(x)]}"><span>${fecha(x,{weekday:'narrow'})}</span><b>${+x.slice(8)}</b></button>`).join('')}</div>
+   <p class="xs" style="margin-top:8px">Puntito verde: descanso. Azul: viaje.</p><button class="btn p" data-ok style="margin-top:14px;width:100%">Guardar ${sel.size} ${sel.size===1?'día':'días'}</button>`);
+   $$('[data-t]',dlg).forEach(b=>b.onclick=()=>{t=b.dataset.t;dib()});$$('[data-x]',dlg).forEach(b=>b.onclick=()=>{const x=b.dataset.x;sel.has(x)?sel.size>1&&sel.delete(x):sel.add(x);dib()});
+   $('[data-ok]',dlg).onclick=()=>{for(const x of sel)poner('dia',{...(uno('dia-'+x)||{}),date:x,tipo:t,hora:''},'dia-'+x);dlg.close();toast(sel.size>1?`Listo, ${sel.size} días como ${DT[t].toLowerCase()}`:'Listo');pinta()}};dib()};
 function ponHora(k,id,hora,ex={}){
   if(k==='pend'){const p=uno(id);cambiar(id,{hora,...(p.date?{}:{date:agF()}),...ex});return}
   const[pid,tid]=id.split(':');cambiar(pid,{tasks:uno(pid).tasks.map(t=>t.id===tid?{...t,hora,...(hora&&!ex.date?{date:t.date&&t.date>=hoy()?t.date:agF()}:{}),...ex}:t)});
