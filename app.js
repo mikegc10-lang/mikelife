@@ -115,8 +115,11 @@ function guardarMov(d,id){const v=id&&uno(id);if(v)efecto(v,-1);const x=poner('m
 
 /* ---------- Hojas y formularios ---------- */
 const dlg=$('#sheet');let cerrar=null;
-function hoja(html,alCerrar){dlg.oninput=dlg.onchange=null;
+/* las hojas salen del botón que las abrió */
+let oriR=null,oriT=0;document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,a,[data-a],label');if(b&&!b.closest('dialog')){oriR=b.getBoundingClientRect();oriT=Date.now()}},true);
+function hoja(html,alCerrar){dlg.oninput=dlg.onchange=null;const ya=dlg.open;
   if(dlg.open)dlg.close();cerrar=alCerrar||null;dlg.innerHTML=`<div class="sh">${html}</div>`;dlg.showModal();dlg.scrollTop=0;imgs(dlg);
+  if(!ya&&oriR&&Date.now()-oriT<1500&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=dlg.getBoundingClientRect(),dx=oriR.left+oriR.width/2-(r.left+r.width/2),dy=oriR.top+oriR.height/2-(r.top+r.height/2);dlg.animate([{transform:`translate(${dx}px,${dy}px) scale(.1)`,opacity:0},{opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.2,.9,.25,1.06)'});oriR=null}
 }
 dlg.addEventListener('close',()=>{const f=cerrar;cerrar=null;if(f)f()});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&!dlg.dataset.fijo)dlg.close()});
@@ -398,7 +401,7 @@ function pinta(){
   const[r,a]=(decodeURIComponent(location.hash.slice(1))||'anotar').split(/\/(.*)/s),k=V[r]?r:'anotar',x=k+'/'+(a||''),y=scrollY,nueva=x!==ultima;
   if(nueva&&son){son.a.pause();son=null}
   $('#v').innerHTML=V[k](a);imgs($('#v'));scrollTo(0,nueva?0:y);ultima=x;
-  const tab0={agenda:'agenda',orbita:'',prioridad:'agenda',proyectos:'proyectos',proyecto:'proyectos',amigos:'proyectos',carro:'proyectos',cambios:'anotar',registro:'orbita',datos:'mes',anotar:'anotar',marea:'dinero',ideas:'dinero',deudas:'dinero',deuda:'dinero',plan:'dinero',necesarios:'dinero',ticket:'anotar',diario:'proyectos',dia:'proyectos',diarioA:'proyectos',recordatorios:'diario',avisos:'orbita',dinero:'dinero',gastos:'dinero',presupuesto:'dinero',suscripciones:'dinero',ahorro:'dinero',comparar:'dinero',tarjetas:'dinero',comprobantes:'dinero',categorias:'dinero'}[k]||'mes',tab=tab0==='dinero'?'':tab0==='diario'||k==='dia'?'proyectos':tab0;
+  const tab0={agenda:'agenda',orbita:'',prioridad:'agenda',proyectos:'proyectos',proyecto:'proyectos',amigos:'proyectos',persona:'proyectos',carro:'proyectos',cambios:'anotar',registro:'orbita',datos:'mes',anotar:'anotar',marea:'dinero',ideas:'dinero',deudas:'dinero',deuda:'dinero',plan:'dinero',necesarios:'dinero',ticket:'anotar',diario:'proyectos',dia:'proyectos',diarioA:'proyectos',recordatorios:'diario',avisos:'orbita',dinero:'dinero',gastos:'dinero',presupuesto:'dinero',suscripciones:'dinero',ahorro:'dinero',comparar:'dinero',tarjetas:'dinero',comprobantes:'dinero',categorias:'dinero'}[k]||'mes',tab=tab0==='dinero'?'':tab0==='diario'||k==='dia'?'proyectos':tab0;
   document.body.dataset.p=k;cielo();$('meta[name=theme-color]').content=noche()?'#05030B':{mes:'#D3E4FF',orbita:'#0F3B2E',marea:'#E6DEFF',ticket:'#F4F0FF',anotar:'#F4F0FF',proyectos:'#17131F',proyecto:'#17131F'}[k]||'#EFEAFB';
   if(nueva){const v=$('#v');v.classList.remove('ent');void v.offsetWidth;v.classList.add('ent')}
   $('#nav').innerHTML=[['anotar','Captura'],['agenda','Agenda'],['mes','Mes'],['proyectos','Proyectos']].map(([h,l])=>`<a href="#${h}" class="${tab===h?'on':''} ${h==='anotar'?'gr':''}" ${tab===h?'aria-current="page"':''}>${ic(h,'currentColor',h==='anotar'?28:24)}<span>${l}</span></a>`).join('');

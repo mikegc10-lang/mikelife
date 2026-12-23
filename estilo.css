@@ -437,3 +437,32 @@ body[data-p=mes] :is(.b,b,strong,h2,.chip,.h){font-weight:540}body[data-p=mes] h
 .pgs{gap:0}.pg{width:100%}
 .sh>.pgs{padding:0}
 .mdg button{min-width:0;padding:0;overflow-wrap:normal}.mdg b,.mdg span{white-space:nowrap;line-height:1.1}
+/* v20 — Mi día con configuraciones */
+.cfr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 -2px}.cfr::-webkit-scrollbar{display:none}
+.cfr button{flex:0 0 auto;min-height:56px;max-width:180px;padding:8px 14px;border-radius:18px;background:var(--soft);color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;box-shadow:inset 0 0 0 1.5px transparent}
+.cfr button b{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cfr button small{font-size:12px;opacity:.7;white-space:nowrap}
+.cfr button.on{background:var(--c);color:#fff;box-shadow:0 6px 16px -6px var(--c)}.cfr .cfn{width:56px;align-items:center;padding:0}
+.cfp{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px}.cfp b{display:inline-block;min-width:64px;font-weight:600}
+.mdg button i{position:absolute;bottom:5px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:var(--c)}.mdg button:after{display:none}
+.cfl{display:flex;flex-direction:column;gap:6px}.cfl button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:16px;background:var(--soft);color:var(--ink);text-align:left}.cfl button i{width:12px;height:12px;border-radius:6px;background:var(--c);flex:none}.cfl span{flex:1;min-width:0;display:flex;flex-direction:column}.cfl small{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cin{width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font-size:17px;background:transparent;color:inherit}
+.cco{display:flex;gap:10px}.cco button{width:36px;height:36px;border-radius:18px;box-shadow:0 0 0 2px transparent}.cco button.on{box-shadow:0 0 0 3px var(--bg,#fff),0 0 0 5px currentColor}
+.cia{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.cia li{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:14px;background:var(--soft);min-height:48px}
+.cia .hh{font-size:12px;font-weight:600;min-width:58px;opacity:.8}.cia .nn{flex:1;min-width:0;display:flex;flex-direction:column;font-size:15px;overflow-wrap:anywhere}.cia .nn small{font-size:11px;opacity:.7}
+.cia input{width:52px;min-height:40px;border-radius:10px;border:1px solid var(--line);text-align:center;font-size:15px;background:transparent;color:inherit}.cia .ib{width:36px;height:36px;flex:none}
+.cfh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--soft)}.cfh label{display:flex;flex-direction:column}.cfh small{font-size:12px;opacity:.7}.cfh input{min-height:46px;font-size:17px;border-radius:12px;border:1px solid var(--line);padding:0 10px;background:transparent;color:inherit}
+.pdt button{width:8px;height:8px;border-radius:4px;background:var(--line);padding:0;transition:width .2s;position:relative}.pdt button:before{content:"";position:absolute;inset:-18px -10px}.pdt button.on{width:24px;background:var(--acc)}
+.pg .back{align-self:flex-start;min-height:44px;font-weight:600;color:var(--acc)}
+.noche .cfr button,.noche .cfp,.noche .cfl button,.noche .cia li,.noche .cfh{background:rgba(255,255,255,.08)}
+/* Deshacer más transparente */
+#toast button{background:rgba(201,179,255,.28);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}#toast{background:rgba(23,19,31,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.bur{transform-origin:45% -12px;animation:bub2 .26s cubic-bezier(.2,.9,.25,1.08)}@keyframes bub2{from{opacity:0;transform:scale(.25)}}@media (prefers-reduced-motion:reduce){.bur{animation:none}}
+.mis{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);box-shadow:inset 3px 0 0 var(--c)}.mis p{margin:0;font-size:17px;line-height:1.4}.mis .xs{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.mbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.mbt .cop{margin-top:0}
+/* v20 — Amigos en burbujas y perfil */
+.avb{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:6px 4px 4px;margin:0 -4px}.avb::-webkit-scrollbar{display:none}
+.bu{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;color:var(--ink);text-align:center}.bu span{font-size:13px;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--c,#E6DEF7);color:#22113B;font-style:normal;font-weight:700;overflow:hidden;flex:none;line-height:1;text-align:center;padding:4px;box-sizing:border-box;transition:transform .15s}.bb img{width:100%;height:100%;object-fit:cover;border-radius:50%;margin:-4px;width:calc(100% + 8px);height:calc(100% + 8px)}
+.bu:active .bb{transform:scale(.94)}.bb.mas{width:64px;height:64px;background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--ink)}
+.pfh{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding-top:6px}.pfh h1{margin:6px 0 0}.pfh .ch{font-size:13px;padding:4px 12px;border-radius:12px;background:var(--soft)}.pfo{min-height:44px;cursor:pointer}
+#toast button{white-space:nowrap;flex:none}#toast.con{max-width:calc(100vw - 24px)}

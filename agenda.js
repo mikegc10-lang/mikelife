@@ -58,33 +58,62 @@ G.zoomA=()=>{const dib=()=>{const z=zoom();hoja(`<span class="tt">Tamaño de la 
   const pon=v=>{v=Math.min(ZM[1]*100,Math.max(ZM[0]*100,v));J.no=1;cambiarAj({zoom:v/100});J.no=0;$('#zr',dlg).value=v;$('#zv',dlg).textContent=v+'%';pinta()};
   $('#zr',dlg).oninput=e=>pon(+e.target.value);$$('[data-zm]',dlg).forEach(b=>b.onclick=()=>pon(Math.round(zoom()*100)+5*+b.dataset.zm));$('[data-zr]',dlg).onclick=()=>pon(80)};dib()};
 G.granC=()=>{hoja(`<span class="tt">¿Cómo quieres ver tu agenda?</span><div class="stack">${GR.map(g=>`<button class="btn ${g===gran()?'p':''}" data-g="${g}" aria-pressed="${g===gran()}">${g===60?'Por hora':'Cada '+g+' minutos'}</button>`).join('')}</div>`);$$('[data-g]',dlg).forEach(b=>b.onclick=()=>{J.no=1;cambiarAj({gran:+b.dataset.g});J.no=0;H.agenda.ya=0;dlg.close();pinta()})};
-/* Mi día: página 1 armar el día (proyectos, actividades y plantillas); página 2 qué tipo de día es */
-G.miDia=d=>{const f=d.d,ds=Array.from({length:21},(_,i)=>mas(hoy(),i)),dd=()=>uno('dia-'+f)||{};let t=diaTipo(f);const sel=new Set([f]);
-  const pys=()=>todos('proyecto').filter(p=>p.status!=='hecho'),sus=()=>dd().proys||[];
-  const p1=()=>{const sp=sus(),acts=pys().filter(p=>sp.includes(p.id)).flatMap(p=>(p.tasks||[]).filter(x=>!x.done).map(x=>({p,x}))),pl=todos('plantilla');
-   $('#pg1',dlg).innerHTML=`<h3>Arma tu día</h3><p class="s">${f===hoy()?'Hoy':fecha(f,{weekday:'long',day:'numeric'})}</p>
-   ${pl.length?`<div class="lb">Tus días guardados</div><div class="pls">${pl.map(x=>`<button data-pl="${x.id}"><b>${esc(x.n)}</b><span>${(x.items||[]).length} actividades</span></button>`).join('')}</div>`:''}
-   <div class="lb">¿En qué proyectos trabajas?</div><div class="ch3 cl">${pys().map(p=>`<button data-py="${p.id}" class="${sp.includes(p.id)?'on':''}" aria-pressed="${sp.includes(p.id)}" style="--c:${linP(p.id)}">${esc(p.n)}</button>`).join('')||'<span class="xs">Aún no tienes proyectos</span>'}</div>
-   ${sp.length?`<div class="lb">¿Qué actividades haces?</div><div class="mda">${acts.map(({p,x})=>`<label><input type="checkbox" data-ac="${p.id}:${x.id}" ${x.date===f?'checked':''}><span>${esc(x.t)}<small>${esc(p.n)} · ${+x.min||30}′${x.hora&&x.date===f?' · '+h12(x.hora):''}</small></span></label>`).join('')||'<span class="xs">Estos proyectos no tienen actividades pendientes</span>'}</div>`:''}
-   <div class="lb">Guardar este día para repetirlo</div><div class="gsv"><input id="pln" maxlength="40" placeholder="Ej. Descanso productivo" aria-label="Nombre del día"><button class="btn p" data-sv>Guardar</button></div>
-   <p class="xs" style="margin-top:14px">Desliza a la izquierda para elegir qué tipo de día es →</p>`;
-   $$('[data-py]',dlg).forEach(b=>b.onclick=()=>{const v=new Set(sus());v.has(b.dataset.py)?v.delete(b.dataset.py):v.add(b.dataset.py);poner('dia',{...dd(),date:f,tipo:dd().tipo||diaTipo(f),proys:[...v]},'dia-'+f);p1()});
-   $$('[data-ac]',dlg).forEach(c=>c.onchange=()=>{const[pid,tid]=c.dataset.ac.split(':');cambiar(pid,{tasks:uno(pid).tasks.map(x=>x.id===tid?(c.checked?{...x,date:f}:{...x,date:x.date===f?'':x.date,hora:x.date===f?'':x.hora}):x)});pinta();p1()});
-   $$('[data-pl]',dlg).forEach(b=>b.onclick=()=>{const x=uno(b.dataset.pl);aplicaPl(x,f);toast(`Listo: ${x.n}`);pinta();p1();p2()});
-   $('[data-sv]',dlg).onclick=()=>{const n=$('#pln',dlg).value.trim();if(!n)return toast('Ponle nombre');
-     const items=bloques(f).map(b=>({n:b.n,h:b.h,min:b.min,pid:b.k==='tar'?b.id.split(':')[0]:''}));
-     const sinH=pys().flatMap(p=>(p.tasks||[]).filter(x=>!x.done&&x.date===f&&!x.hora).map(x=>({n:x.t,h:'',min:+x.min||30,pid:p.id})));
-     poner('plantilla',{n,proys:sus(),tipo:diaTipo(f),items:[...items,...sinH]});toast(`Guardé “${n}”`);p1()}};
-  const p2=()=>{$('#pg2',dlg).innerHTML=`<h3>¿Qué día es?</h3><div class="seg">${Object.entries(DT).map(([k,l])=>`<button data-t="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
-   <p class="s" style="margin:14px 0 8px">¿Qué otros días son ${DT[t].toLowerCase()}? Tócalos.</p><div class="mdg">${ds.map(x=>`<button data-x="${x}" class="${sel.has(x)?'on':''} t-${diaTipo(x)}" aria-pressed="${sel.has(x)}" aria-label="${fecha(x)}, ahora es ${DT[diaTipo(x)]}"><span>${fecha(x,{weekday:'narrow'})}</span><b>${+x.slice(8)}</b></button>`).join('')}</div>
-   <p class="xs" style="margin-top:8px">Puntito verde: descanso. Azul: viaje.</p><button class="btn p" data-ok style="margin-top:14px;width:100%">Guardar ${sel.size} ${sel.size===1?'día':'días'}</button>`;
-   $$('[data-t]',dlg).forEach(b=>b.onclick=()=>{t=b.dataset.t;p2()});$$('[data-x]',dlg).forEach(b=>b.onclick=()=>{const x=b.dataset.x;sel.has(x)?sel.size>1&&sel.delete(x):sel.add(x);p2()});
-   $('[data-ok]',dlg).onclick=()=>{for(const x of sel)poner('dia',{...(uno('dia-'+x)||{}),date:x,tipo:t,hora:''},'dia-'+x);dlg.close();toast(sel.size>1?`Listo, ${sel.size} días como ${DT[t].toLowerCase()}`:'Listo');pinta()}};
-  hoja(`<div class="bar"><button class="ib" data-x aria-label="Cerrar">×</button><span class="tt">Mi día</span><i></i></div><div class="pgs" id="pgs"><section class="pg" id="pg1" aria-label="Arma tu día"></section><section class="pg" id="pg2" aria-label="Qué tipo de día es"></section></div><div class="pdt" aria-hidden="true"><i class="on"></i><i></i></div>`);
-  $('[data-x]',dlg).onclick=()=>dlg.close();const g=$('#pgs',dlg);let pi=0;g.onscroll=()=>{const i=Math.round(g.scrollLeft/g.clientWidth);if(i!==pi){pi=i;dlg.scrollTo({top:0,behavior:'smooth'})}$$('.pdt i',dlg).forEach((x,j)=>x.classList.toggle('on',i===j))};p1();p2()};
-function aplicaPl(x,f){poner('dia',{...(uno('dia-'+f)||{}),date:f,tipo:x.tipo||diaTipo(f),proys:x.proys||[]},'dia-'+f);
-  for(const it of x.items||[]){if(it.pid&&uno(it.pid)){const q=uno(it.pid),ya=q.tasks.find(t=>!t.done&&t.t===it.n);cambiar(it.pid,{tasks:ya?q.tasks.map(t=>t===ya?{...t,date:f,hora:it.h||t.hora||''}:t):[...q.tasks,{id:uid(),t:it.n,done:false,date:f,hora:it.h||'',min:it.min||30,quien:'yo',etapa:q.tasks.at(-1)?.etapa||'Pasos'}]})}
-   else poner('pend',{n:it.n,date:f,hora:it.h||'',min:it.min||15,tipo:'tarea',area:'planes'})}}
+/* Mi día — página 1: elige una configuración y los días; página 2: crea configuraciones y conjuntos */
+const CFC=['#8E6BEF','#1E9E6E','#3E6FC4','#E0653A','#C79200','#D2489B'];
+function cfgs(){let c=todos('plantilla');if(!c.length&&!uno('visto-cfg')){J.no=1;[['Turno','turno',0],['Descanso','descanso',1],['Viaje','viaje',2]].forEach(([n,t,i])=>poner('plantilla',{n,tipo:t,color:CFC[i],ini:t==='turno'?'08:30':'09:00',items:[]},'cfg-'+t));poner('visto',{s:1},'visto-cfg');J.no=0;c=todos('plantilla')}return c.sort((a,b)=>(a.orden??9)-(b.orden??9)||a.n.localeCompare(b.n))}
+const horasCfg=c=>{let m=aMin(c.ini||'09:00');return (c.items||[]).map(x=>{const h=x.h||aHor(m);m=aMin(h)+(+x.min||15);return {...x,h}})};
+function aplicaCfg(c,f){
+  for(const p of todos('pend').filter(p=>p.cfg&&p.date===f))quitar(p.id);
+  poner('dia',{...(uno('dia-'+f)||{}),date:f,tipo:c.tipo||'turno',cfg:c.id,proys:c.proys||[],hora:''},'dia-'+f);
+  for(const it of horasCfg(c)){if(it.pid&&uno(it.pid)){const q=uno(it.pid),ya=q.tasks.find(t=>!t.done&&t.t===it.n);cambiar(it.pid,{tasks:ya?q.tasks.map(t=>t===ya?{...t,date:f,hora:it.h}:t):[...q.tasks,{id:uid(),t:it.n,done:false,date:f,hora:it.h,min:+it.min||30,quien:'yo',etapa:q.tasks.at(-1)?.etapa||'Pasos'}]})}
+   else poner('pend',{n:it.n,date:f,hora:it.h,min:+it.min||15,tipo:'tarea',area:'planes',cfg:c.id})}}
+const aplicaPl=aplicaCfg;
+G.miDia=d=>{const f=d.d,ds=Array.from({length:28},(_,i)=>mas(hoy(),i)),sel=new Set([f]),cf=()=>cfgs();let ac=(uno('dia-'+f)||{}).cfg;if(!uno(ac))ac=(cf().find(x=>x.tipo===diaTipo(f)&&!(x.items||[]).length)||cf().find(x=>x.tipo===diaTipo(f))||cf()[0])?.id;let ed=null;
+  const cDe=x=>{const c=uno((uno('dia-'+x)||{}).cfg);return c&&c.kind==='plantilla'?c:null};
+  const p1=()=>{const L=cf(),c=uno(ac);$('#pg1',dlg).innerHTML=`<h3>¿Cómo es tu día?</h3>
+   <div class="cfr" role="group" aria-label="Tus configuraciones">${L.map(x=>`<button data-cf="${x.id}" class="${ac===x.id?'on':''}" aria-pressed="${ac===x.id}" style="--c:${x.color||CFC[0]}"><b>${esc(x.n)}</b><small>${(x.items||[]).length?(x.items.length+' act. · '+h12(x.ini||'09:00')):'Sin actividades'}</small></button>`).join('')}<button class="cfn" data-ir2 aria-label="Nueva configuración">${ic('mas','currentColor',18)}</button></div>
+   ${c&&(c.items||[]).length?`<div class="cfp">${horasCfg(c).slice(0,4).map(x=>`<span><b>${h12(x.h)}</b> ${esc(x.n)}</span>`).join('')}${c.items.length>4?`<span class="xs">y ${c.items.length-4} más</span>`:''}</div>`:''}
+   <p class="s" style="margin:6px 0 8px">Toca los días que son así</p><div class="mdg">${ds.map(x=>{const k=cDe(x);return `<button data-dd="${x}" class="${sel.has(x)?'on':''}" aria-pressed="${sel.has(x)}" aria-label="${fecha(x)}${k?', ahora: '+esc(k.n):''}" style="--c:${k?k.color:'transparent'}"><span>${fecha(x,{weekday:'narrow'})}</span><b>${+x.slice(8)}</b>${k?'<i></i>':''}</button>`}).join('')}</div>
+   <p class="xs" style="margin-top:6px">El puntito es la configuración que ya tiene ese día.</p>
+   <button class="btn p" data-ap style="margin-top:12px;width:100%" ${c?'':'disabled'}>Poner ${c?'“'+esc(c.n)+'”':''} en ${sel.size} ${sel.size===1?'día':'días'}</button>`;
+   $$('[data-cf]',dlg).forEach(b=>b.onclick=()=>{ac=b.dataset.cf;p1()});$('[data-ir2]',dlg).onclick=()=>{ed={n:'',tipo:'descanso',color:CFC[cf().length%CFC.length],ini:'09:00',items:[],proys:[]};p2();irPg(1)};
+   $$('[data-dd]',dlg).forEach(b=>b.onclick=()=>{const x=b.dataset.dd;sel.has(x)?sel.size>1&&sel.delete(x):sel.add(x);p1()});
+   $('[data-ap]',dlg).onclick=()=>{const c=uno(ac);if(!c)return;for(const x of sel)aplicaCfg(c,x);dlg.close();toast(`Listo: ${c.n} en ${sel.size} ${sel.size===1?'día':'días'}`);pinta()}};
+  /* página 2: configuraciones y conjuntos */
+  const p2=()=>{const g=$('#pg2',dlg);if(!ed){const cs=todos('conjunto');g.innerHTML=`<h3>Tus configuraciones</h3><p class="s">Arma cómo es cada tipo de día y elígelo rápido.</p>
+    <div class="cfl">${cf().map(x=>`<button data-ec="${x.id}" style="--c:${x.color}"><i></i><span><b>${esc(x.n)}</b><small>${(x.items||[]).length} actividades · empieza ${h12(x.ini||'09:00')}</small></span>${ic('der','currentColor',16)}</button>`).join('')}</div>
+    <button class="btn p" data-nc style="width:100%">${ic('mas','currentColor',18)}Nueva configuración</button>
+    <h3 style="margin-top:10px">Tus conjuntos</h3><p class="s">Grupos que repites, como “Mañana”: levantarme, bañarme, desayunar.</p>
+    <div class="cfl">${cs.map(x=>`<button data-ej="${x.id}"><span><b>${esc(x.n)}</b><small>${(x.items||[]).map(i=>esc(i.n)).join(' · ')}</small></span>${ic('der','currentColor',16)}</button>`).join('')||'<span class="xs">Aún no tienes conjuntos</span>'}</div>
+    <button class="btn" data-nj style="width:100%">${ic('mas','currentColor',18)}Nuevo conjunto</button>`;
+    $$('[data-ec]',dlg).forEach(b=>b.onclick=()=>{ed=JSON.parse(JSON.stringify(uno(b.dataset.ec)));ed.items=(ed.items||[]).map(({h,...r})=>r);p2();dlg.scrollTo({top:0})});
+    $('[data-nc]',dlg).onclick=()=>{ed={n:'',tipo:'descanso',color:CFC[cf().length%CFC.length],ini:'09:00',items:[],proys:[]};p2();dlg.scrollTo({top:0})};
+    $$('[data-ej]',dlg).forEach(b=>b.onclick=()=>{ed={conj:1,...JSON.parse(JSON.stringify(uno(b.dataset.ej)))};p2()});$('[data-nj]',dlg).onclick=()=>{ed={conj:1,n:'',items:[]};p2()};return}
+   const cs=todos('conjunto'),pys=todos('proyecto').filter(p=>p.status!=='hecho'),hs=ed.conj?ed.items:horasCfg(ed);
+   g.innerHTML=`<button class="back" data-vl>‹ Tus configuraciones</button><h3>${ed.conj?(ed.id?'Editar conjunto':'Nuevo conjunto'):(ed.id?'Editar configuración':'Nueva configuración')}</h3>
+    <label class="lb" for="cn">Nombre</label><input class="cin" id="cn" maxlength="30" value="${esc(ed.n)}" placeholder="${ed.conj?'Ej. Mañana':'Ej. Descanso productivo'}">
+    ${ed.conj?'':`<div class="lb">¿Qué tipo de día es?</div><div class="seg">${Object.entries(DT).map(([k,l])=>`<button data-tp="${k}" class="${ed.tipo===k?'on':''}" aria-pressed="${ed.tipo===k}">${l}</button>`).join('')}</div>
+    <div class="lb">Color</div><div class="cco">${CFC.map(c=>`<button data-co="${c}" style="background:${c}" class="${ed.color===c?'on':''}" aria-label="Color" aria-pressed="${ed.color===c}"></button>`).join('')}</div>`}
+    <div class="lb">Actividades${ed.conj?'':', en orden'}</div><ol class="cia">${hs.map((x,i)=>`<li>${ed.conj?'':`<span class="hh">${h12(x.h)}</span>`}<span class="nn">${esc(x.n)}${x.pid&&uno(x.pid)?`<small>${esc(uno(x.pid).n)}</small>`:''}</span><input type="number" inputmode="numeric" min="5" step="5" value="${+x.min||15}" data-mi="${i}" aria-label="Minutos de ${esc(x.n)}"><span class="xs">min</span><button class="ib" data-up="${i}" aria-label="Subir" ${i?'':'disabled'}>↑</button><button class="ib" data-rm="${i}" aria-label="Quitar ${esc(x.n)}">×</button></li>`).join('')||'<li class="xs">Agrega actividades abajo</li>'}</ol>
+    <div class="gsv"><input id="na" maxlength="50" placeholder="Nueva actividad" aria-label="Nueva actividad"><button class="btn" data-aa>Agregar</button></div>
+    ${!ed.conj&&cs.length?`<div class="lb">Agregar un conjunto</div><div class="ch3">${cs.map(x=>`<button data-ij="${x.id}">${ic('mas','currentColor',14)}${esc(x.n)}</button>`).join('')}</div>`:''}
+    ${!ed.conj&&pys.length?`<div class="lb">Proyectos de ese día</div><div class="ch3">${pys.map(p=>`<button data-py="${p.id}" class="${(ed.proys||[]).includes(p.id)?'on':''}" aria-pressed="${(ed.proys||[]).includes(p.id)}" style="--c:${linP(p.id)}">${esc(p.n)}</button>`).join('')}</div>`:''}
+    ${ed.conj?'':`<div class="cfh"><label for="ci"><b>¿A qué hora empiezas?</b><small>Con esto acomodo las horas de cada actividad</small></label><input type="time" id="ci" value="${ed.ini||'09:00'}"></div>`}
+    <button class="btn p" data-gc style="width:100%;margin-top:10px">Guardar</button>${ed.id&&!String(ed.id).startsWith('cfg-')?`<button class="btn dash" data-bc style="width:100%">Borrar</button>`:''}`;
+   const lee=()=>{ed.n=$('#cn',dlg).value;if($('#ci',dlg))ed.ini=$('#ci',dlg).value||'09:00';$$('[data-mi]',dlg).forEach(i=>ed.items[+i.dataset.mi].min=+i.value||15)};
+   $('[data-vl]',dlg).onclick=()=>{ed=null;p2()};
+   $$('[data-tp]',dlg).forEach(b=>b.onclick=()=>{lee();ed.tipo=b.dataset.tp;p2()});$$('[data-co]',dlg).forEach(b=>b.onclick=()=>{lee();ed.color=b.dataset.co;p2()});
+   $$('[data-up]',dlg).forEach(b=>b.onclick=()=>{lee();const i=+b.dataset.up;[ed.items[i-1],ed.items[i]]=[ed.items[i],ed.items[i-1]];p2()});
+   $$('[data-rm]',dlg).forEach(b=>b.onclick=()=>{lee();ed.items.splice(+b.dataset.rm,1);p2()});
+   const add=()=>{lee();const v=$('#na',dlg).value.trim();if(!v)return;ed.items.push({n:v,min:15});p2();$('#na',dlg).focus()};$('[data-aa]',dlg).onclick=add;$('#na',dlg).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+   $$('[data-ij]',dlg).forEach(b=>b.onclick=()=>{lee();ed.items.push(...uno(b.dataset.ij).items.map(x=>({...x})));p2();toast('Conjunto agregado')});
+   $$('[data-py]',dlg).forEach(b=>b.onclick=()=>{lee();const v=new Set(ed.proys||[]);v.has(b.dataset.py)?v.delete(b.dataset.py):v.add(b.dataset.py);ed.proys=[...v];p2()});
+   $('[data-gc]',dlg).onclick=()=>{lee();if(!ed.n.trim())return toast('Ponle nombre');const{conj,...o}=ed;o.n=o.n.trim();
+     if(conj){poner('conjunto',o,o.id||uid());toast('Conjunto guardado')}else{const id=o.id||uid();poner('plantilla',o,id);ac=id;toast('Configuración guardada');p1()}ed=null;p2()};
+   $('[data-bc]',dlg)&&($('[data-bc]',dlg).onclick=()=>{quitar(ed.id);if(ac===ed.id)ac=cf()[0]?.id;ed=null;p1();p2();toast('Borrado')})};
+  hoja(`<div class="bar"><button class="ib" data-cerrar aria-label="Cerrar sin guardar">×</button><span class="tt">Mi día</span><i></i></div><div class="pgs" id="pgs"><section class="pg" id="pg1" aria-label="Cómo es tu día"></section><section class="pg" id="pg2" aria-label="Configura tus días"></section></div><div class="pdt" role="tablist"><button class="on" data-pg="0" aria-label="Elegir días"></button><button data-pg="1" aria-label="Configurar"></button></div>`);
+  $('[data-cerrar]',dlg).onclick=()=>dlg.close();const g=$('#pgs',dlg),irPg=i=>g.scrollTo({left:i*g.clientWidth,behavior:'smooth'});$$('[data-pg]',dlg).forEach(b=>b.onclick=()=>irPg(+b.dataset.pg));
+  let pi=0;g.onscroll=()=>{const i=Math.round(g.scrollLeft/g.clientWidth);if(i!==pi){pi=i;dlg.scrollTo({top:0,behavior:'smooth'})}$$('.pdt button',dlg).forEach((x,j)=>x.classList.toggle('on',i===j))};p1();p2()};
 function ponHora(k,id,hora,ex={}){
   if(k==='pend'){const p=uno(id);cambiar(id,{hora,...(p.date?{}:{date:agF()}),...ex});return}
   const[pid,tid]=id.split(':');cambiar(pid,{tasks:uno(pid).tasks.map(t=>t.id===tid?{...t,hora,...(hora&&!ex.date?{date:t.date&&t.date>=hoy()?t.date:agF()}:{}),...ex}:t)});
