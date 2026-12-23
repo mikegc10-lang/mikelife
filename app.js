@@ -43,7 +43,9 @@ const REP={'':'No se repite',semanal:'Cada semana',catorcenal:'Cada catorcena',m
 const TIPO={tarea:'Tarea',pago:'Pago',sub:'Suscripción',gasto:'Gasto necesario',abono:'Abono a deudas',servicio:'Servicio del carro',papel:'Papeles del carro',evento:'Evento',cobro:'Por cobrar',ahorro:'Ahorro'};
 const TIC={pago:'dinero',sub:'subs',deuda:'deuda',gasto:'dinero',abono:'deuda',servicio:'llave',papel:'recibo',evento:'mes',cobro:'entra',ahorro:'estrella'};
 const MOOD={5:['Increíble','#0B6E5B',W,'M7 13h10a5 5 0 0 1-10 0z'],4:['Bueno','#A9DFD2','#25123F','M8 14c2 2.5 6 2.5 8 0'],3:['Normal','#D9CFF0','#25123F','M8 15h8'],2:['Malo','#FFCB73','#25123F','M8 16c2-2.5 6-2.5 8 0'],1:['Horrible','#B3261E',W,'M7 17a5 5 0 0 1 10 0z']};
-const cara=(l,s)=>{const[n,b,c,m]=MOOD[l];return `<svg role="img" aria-label="${n}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="12" fill="${b}" stroke="none"/><g class="cr"><path class="oj" d="M8.5 9v.6M15.5 9v.6"/><path class="bo" d="${m}"/>${l===2?'<path class="la" d="M15.8 11.200c.9 1.200.9 2.200 0 2.200s-.9-1 0-2.200z" fill="#3E8FD6" stroke="none"/>':''}</g></svg>`};
+/* Escala con fueguitos: lo peor en naranja, lo mejor en azul intenso con aura azul eléctrica */
+const FUEGO={1:['#FF3D00','#FF7A1A','#FFC14D'],2:['#FF7A1A','#FFA235','#FFE08A'],3:['#B07BE8','#D7A9F5','#FFE7F6'],4:['#3D8BFF','#7FC2FF','#E3F4FF'],5:['#0A2BFF','#2F6BFF','#B9F6FF']};let fId=0;
+const cara=(l,s)=>{const[n]=MOOD[l],[a,b,c]=FUEGO[l],k='fg'+(++fId);return `<svg class="fx f${l}" role="img" aria-label="${n}" width="${s}" height="${s}" viewBox="0 0 24 24"><defs><radialGradient id="${k}" cx="50%" cy="72%" r="60%"><stop offset="0" stop-color="${c}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></radialGradient></defs>${l>=4?`<circle class="au" cx="12" cy="14" r="10.5" fill="${l===5?'#7DF9FF':'#9FD4FF'}"/>`:''}<g class="fl"><path d="M12 1.6c1.5 3.6 5.6 5.7 5.6 11.1A5.6 5.6 0 0 1 12 22.4a5.6 5.6 0 0 1-5.6-5.6c0-2.9 1.5-4.6 2.8-5.9.2 1.9 1 3 2.1 3.5 0-3.8-1-6.6.7-12.8z" fill="url(#${k})"/><path class="co" d="M12 12.6c1 2 2.9 3.1 2.9 5.4A2.9 2.9 0 0 1 12 20.9 2.9 2.9 0 0 1 9.1 18c0-1.8 1.8-3 2.9-5.4z" fill="${l===5?'#FFFFFF':c}" opacity=".9"/></g>${l===5?'<g class="ch" fill="#7DF9FF"><circle cx="4" cy="8" r=".9"/><circle cx="20.5" cy="6" r=".7"/><circle cx="19" cy="17" r=".8"/></g>':''}</svg>`};
 const aj=()=>({turno:'22:30',descanso:'20:00',viaje:'21:00',...(uno('ajustes')||{})});
 const diaTipo=f=>uno('dia-'+f)?.tipo||'turno',diaHora=f=>uno('dia-'+f)?.hora||aj()[diaTipo(f)];
 const DT={turno:'Turno',descanso:'Descanso',viaje:'Viaje'};
@@ -288,7 +290,7 @@ prioridad(){
 diario(){
   const t=hoy(),d=uno('diario-'+t)||{},{pri,dias}=celdas(dm);
   return cab('Diario',fecha(t),`<a class="btn" style="background:var(--warn);color:var(--ink)" href="#recordatorios">${ic('reloj','#25123F',20)}${diaHora(t)}</a>`)
-  +`<div class="card pad stack">${editor(t,d)}</div>`
+  +`<div class="card pad stack">${editor(t,d)}</div><a class="btn" href="#diarioA">${ic('datos',A,20)}Analizar mi diario</a>`
   +`<section><div class="top" style="margin-bottom:8px"><h2 style="margin:0">${fecha(dias[0],{month:'long',year:'numeric'})}</h2>${flechas('diarioM')}</div><div class="cal mini">${L7}${'<span></span>'.repeat(pri)}${dias.map(x=>{const r=uno('diario-'+x),in_=`<span>${+x.slice(8)}</span>${r?.mood?cara(r.mood,26):`<span class="nada">${r?'•':'·'}</span>`}`;return x<=t?`<a href="#dia/${x}" class="${x===t?'sel':''}" aria-label="${fecha(x)}${r?.mood?', '+MOOD[r.mood][0]:''}">${in_}</a>`:`<button disabled style="color:#6B5F80">${in_}</button>`}).join('')}</div></section>${resumenAnimo()}`;
 },
 dia(f){
@@ -396,12 +398,18 @@ function pinta(){
   const[r,a]=(decodeURIComponent(location.hash.slice(1))||'anotar').split(/\/(.*)/s),k=V[r]?r:'anotar',x=k+'/'+(a||''),y=scrollY,nueva=x!==ultima;
   if(nueva&&son){son.a.pause();son=null}
   $('#v').innerHTML=V[k](a);imgs($('#v'));scrollTo(0,nueva?0:y);ultima=x;
-  const tab0={agenda:'agenda',orbita:'',prioridad:'agenda',proyectos:'proyectos',proyecto:'proyectos',amigos:'proyectos',carro:'proyectos',cambios:'anotar',registro:'orbita',datos:'mes',anotar:'anotar',marea:'dinero',ideas:'dinero',deudas:'dinero',deuda:'dinero',plan:'dinero',necesarios:'dinero',ticket:'anotar',diario:'diario',dia:'diario',recordatorios:'diario',avisos:'orbita',dinero:'dinero',gastos:'dinero',presupuesto:'dinero',suscripciones:'dinero',ahorro:'dinero',comparar:'dinero',tarjetas:'dinero',comprobantes:'dinero',categorias:'dinero'}[k]||'mes',tab=tab0==='dinero'?'':tab0==='diario'||k==='dia'?'proyectos':tab0;
+  const tab0={agenda:'agenda',orbita:'',prioridad:'agenda',proyectos:'proyectos',proyecto:'proyectos',amigos:'proyectos',carro:'proyectos',cambios:'anotar',registro:'orbita',datos:'mes',anotar:'anotar',marea:'dinero',ideas:'dinero',deudas:'dinero',deuda:'dinero',plan:'dinero',necesarios:'dinero',ticket:'anotar',diario:'proyectos',dia:'proyectos',diarioA:'proyectos',recordatorios:'diario',avisos:'orbita',dinero:'dinero',gastos:'dinero',presupuesto:'dinero',suscripciones:'dinero',ahorro:'dinero',comparar:'dinero',tarjetas:'dinero',comprobantes:'dinero',categorias:'dinero'}[k]||'mes',tab=tab0==='dinero'?'':tab0==='diario'||k==='dia'?'proyectos':tab0;
   document.body.dataset.p=k;cielo();$('meta[name=theme-color]').content=noche()?'#05030B':{mes:'#D3E4FF',orbita:'#0F3B2E',marea:'#E6DEFF',ticket:'#F4F0FF',anotar:'#F4F0FF',proyectos:'#17131F',proyecto:'#17131F'}[k]||'#EFEAFB';
   if(nueva){const v=$('#v');v.classList.remove('ent');void v.offsetWidth;v.classList.add('ent')}
-  $('#nav').innerHTML=[['agenda','Agenda'],['anotar','Captura'],['mes','Mes'],['proyectos','Proyectos']].map(([h,l])=>`<a href="#${h}" class="${tab===h?'on':''} ${h==='anotar'?'gr':''}" ${tab===h?'aria-current="page"':''}>${ic(h,'currentColor',h==='anotar'?28:24)}<span>${l}</span></a>`).join('');
-  if(H[k])H[k](a);
+  $('#nav').innerHTML=[['anotar','Captura'],['agenda','Agenda'],['mes','Mes'],['proyectos','Proyectos']].map(([h,l])=>`<a href="#${h}" class="${tab===h?'on':''} ${h==='anotar'?'gr':''}" ${tab===h?'aria-current="page"':''}>${ic(h,'currentColor',h==='anotar'?28:24)}<span>${l}</span></a>`).join('');
+  if(H[k])H[k](a);tinte();
 }
+/* Tinte: el color de fondo se va mezclando al bajar o al cambiar de opción */
+const TONO={anotar:270,agenda:205,mes:165,proyectos:300,proyecto:325,diario:20,dia:20,diarioA:35,amigos:45,carro:190};let tR=0;
+function tinte(){cancelAnimationFrame(tR);tR=requestAnimationFrame(()=>{const k=document.body.dataset.p,b=(TONO[k]??250)+(k==='anotar'?(['pend','dia','gasto','ingreso','sueno','gente','abono','gas','fraseD'].indexOf(typeof aT==='undefined'?'':aT)+1)*38:0),
+  m=Math.max(1,document.documentElement.scrollHeight-innerHeight),f=Math.min(1,scrollY/m),h1=b+f*70,h2=b+60+f*90,n=noche(),al=n?.30:.42,l=n?55:74;
+  const st=document.body.style;st.setProperty('--t1',`hsla(${h1%360},85%,${l}%,${al})`);st.setProperty('--t2',`hsla(${h2%360},85%,${l}%,${al*.85})`)})}
+addEventListener('scroll',tinte,{passive:true});
 addEventListener('hashchange',()=>{if(dlg.open&&!dlg.dataset.fijo)dlg.close();pinta()});
 const diarioC=(f,c)=>poner('diario',{...(uno('diario-'+f)||{}),...c,date:f},'diario-'+f);
 const G={

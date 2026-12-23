@@ -75,30 +75,33 @@ const bHer=`<button class="ib" data-a="herra" aria-label="Más herramientas">${i
 G.herra=()=>{hoja(`<div class="bar"><button class="ib" data-x aria-label="Cerrar">×</button><span class="tt">Herramientas</span><button class="ib" data-a="tema" aria-label="Cambiar entre día y noche">${ic(noche()?'sol':'luna')}</button></div>${HER.map(([n,l])=>`<section><h2>${n}</h2><div class="her">${l.map(([i,h,t])=>`<a href="#${h}">${ic(i,'currentColor',24)}<span>${t}</span></a>`).join('')}</div></section>`).join('')}`);$('[data-x]',dlg).onclick=()=>dlg.close();$$('.her a',dlg).forEach(a=>a.addEventListener('click',()=>{if(location.hash===a.getAttribute('href'))dlg.close()}))};
 
 /* ---------- Frases con fuente ---------- */
-const FRA=[ // [frase, quién, de dónde, 1 = traducción mía]
-['Caminante, no hay camino, se hace camino al andar.','Antonio Machado, poeta','Proverbios y cantares XXIX, Campos de Castilla'],
-['Yo fui el arquitecto de mi propio destino.','Amado Nervo, poeta','En paz'],
-['Si Aristóteles hubiera guisado, mucho más hubiera escrito.','Sor Juana Inés de la Cruz','Respuesta a Sor Filotea, 1691'],
-['Solo por ver si con estudiar ignoro menos.','Sor Juana Inés de la Cruz','Respuesta a Sor Filotea, 1691'],
-['No es que no nos atrevamos porque es difícil: es difícil porque no nos atrevemos.','Séneca, filósofo','Cartas a Lucilio, 104',1],
-['Todo hombre puede ser, si se lo propone, escultor de su propio cerebro.','Santiago Ramón y Cajal, científico','Reglas y consejos sobre investigación científica'],
-['Lo grande no nace solo de un impulso: es una serie de cosas pequeñas que se juntan.','Vincent van Gogh, pintor','Carta a su hermano Theo, 22 de octubre de 1882',1],
-['Pies, para qué los quiero si tengo alas pa’ volar.','Frida Kahlo, pintora','Su diario, 1953'],
-['Uno nunca nota lo que ya hizo; solo ve lo que falta por hacer.','Marie Curie, científica','Carta a su hermano, 1894',1],
-['Somos la forma en que el cosmos se conoce a sí mismo.','Carl Sagan, astrónomo','Serie Cosmos, 1980',1],
-['El primer principio es no engañarte a ti mismo.','Richard Feynman, físico','Discurso en Caltech, 1974',1],
-['Lo mejor de una gráfica es que nos obliga a ver lo que no esperábamos.','John Tukey, estadístico','Exploratory Data Analysis, 1977',1],
-['La valentía no es la ausencia de miedo, sino el triunfo sobre él.','Nelson Mandela','El largo camino hacia la libertad, 1994',1],
-['No cuenta qué tan fuerte pegas, sino cuánto aguantas y sigues adelante.','Rocky Balboa','Película Rocky Balboa, 2006',1],
-['Cada día es un poco más fácil. Pero tienes que hacerlo todos los días.','El babuino corredor','BoJack Horseman, final de la temporada 2',1],
-['Sé curioso, no juzgues.','Ted Lasso','Serie Ted Lasso, temporada 1. Ahí se la atribuyen a Walt Whitman, sin prueba',1],
-['Todas las piezas importan.','Lester Freamon','Serie The Wire',1],
-['No voy a fingir que ya lo tenía resuelto. Simplemente no renuncié.','Nipsey Hussle, rapero','Entrevista de 2018, citada por XXL',1],
-['Quizá no cambie el mundo, pero voy a encender la mente que lo cambie.','Tupac Shakur, rapero','Entrevista con MTV, 1994',1],
-['No puedo cambiar el mundo hasta cambiarme a mí primero.','Kendrick Lamar, rapero','Entrevista con NPR, 2015',1]];
+const FRA=[ // [frase, quién, de dónde, 1 = traducción mía, idea para hoy]
+['Caminante, no hay camino, se hace camino al andar.','Antonio Machado, poeta','Proverbios y cantares XXIX, Campos de Castilla',0,'No esperes a tener el plan perfecto: el primer paso ya es parte del camino.'],
+['Yo fui el arquitecto de mi propio destino.','Amado Nervo, poeta','En paz',0,'Lo que hagas hoy, aunque sea chico, ya está construyendo a dónde llegas.'],
+['Si Aristóteles hubiera guisado, mucho más hubiera escrito.','Sor Juana Inés de la Cruz','Respuesta a Sor Filotea, 1691',0,'Las ideas también llegan haciendo cosas cotidianas. Pon atención a lo que notas hoy.'],
+['Solo por ver si con estudiar ignoro menos.','Sor Juana Inés de la Cruz','Respuesta a Sor Filotea, 1691',0,'Aprender algo pequeño hoy cuenta. Una página, un video, una pregunta.'],
+['No es que no nos atrevamos porque es difícil: es difícil porque no nos atrevemos.','Séneca, filósofo','Cartas a Lucilio, 104',1,'Elige una cosa que te da miedo empezar y dale 10 minutos.'],
+['Todo hombre puede ser, si se lo propone, escultor de su propio cerebro.','Santiago Ramón y Cajal, científico','Reglas y consejos sobre investigación científica',0,'El cerebro cambia con lo que repites. ¿Qué quieres repetir hoy?'],
+['Lo grande no nace solo de un impulso: es una serie de cosas pequeñas que se juntan.','Vincent van Gogh, pintor','Carta a su hermano Theo, 22 de octubre de 1882',1,'Junta pasos chicos: hoy solo te toca uno.'],
+['Pies, para qué los quiero si tengo alas pa’ volar.','Frida Kahlo, pintora','Su diario, 1953',0,'Cuando algo te detenga, busca otra forma de avanzar.'],
+['Uno nunca nota lo que ya hizo; solo ve lo que falta por hacer.','Marie Curie, científica','Carta a su hermano, 1894',1,'Antes de dormir, anota una cosa que sí hiciste hoy.'],
+['Somos la forma en que el cosmos se conoce a sí mismo.','Carl Sagan, astrónomo','Serie Cosmos, 1980',1,'Date un momento para ver el cielo o algo grande. Pone las cosas en su tamaño.'],
+['El primer principio es no engañarte a ti mismo.','Richard Feynman, físico','Discurso en Caltech, 1974',1,'Revisa una cosa que das por hecha. ¿De verdad es así?'],
+['Lo mejor de una gráfica es que nos obliga a ver lo que no esperábamos.','John Tukey, estadístico','Exploratory Data Analysis, 1977',1,'Mira tus datos sin juzgarlos: lo raro es lo que más te enseña.'],
+['La valentía no es la ausencia de miedo, sino el triunfo sobre él.','Nelson Mandela','El largo camino hacia la libertad, 1994',1,'Tener miedo no te descalifica. Hazlo con miedo.'],
+['No cuenta qué tan fuerte pegas, sino cuánto aguantas y sigues adelante.','Rocky Balboa','Película Rocky Balboa, 2006',1,'Un mal día no borra lo que llevas. Mañana sigues.'],
+['Cada día es un poco más fácil. Pero tienes que hacerlo todos los días.','El babuino corredor','BoJack Horseman, final de la temporada 2',1,'Hoy no tiene que ser épico, solo tiene que hacerse.'],
+['Sé curioso, no juzgues.','Ted Lasso','Serie Ted Lasso, temporada 1. Ahí se la atribuyen a Walt Whitman, sin prueba',1,'Antes de opinar de alguien, pregúntale algo.'],
+['Todas las piezas importan.','Lester Freamon','Serie The Wire',1,'Los detalles que hoy parecen pequeños luego explican todo.'],
+['No voy a fingir que ya lo tenía resuelto. Simplemente no renuncié.','Nipsey Hussle, rapero','Entrevista con Big Boy, febrero de 2018 (citada por XXL)',1,'No tienes que tenerlo resuelto. Solo no te rindas hoy.'],
+['Quizá no cambie el mundo, pero voy a encender la mente que lo cambie.','Tupac Shakur, rapero','Entrevista con MTV, 1994',1,'Comparte algo que sabes con alguien. Así se multiplica.'],
+['No puedo cambiar el mundo hasta cambiarme a mí primero.','Kendrick Lamar, rapero','Entrevista con NPR, diciembre de 2015',1,'Cambia una cosa tuya hoy, por pequeña que sea.']];
 let fX=0;const fraseI=()=>{const d=Math.floor(aD(hoy()).getTime()/864e5),b=Math.floor(new Date().getHours()/8);return ((d*3+b)*7+fX)%FRA.length};
-const frase=()=>{if(aj().sinFra)return '';const f=FRA[fraseI()];return `<button class="fra" data-a="frase">${esc(f[0])} <span>${esc(f[1].split(',')[0])}</span></button>`};
-G.frase=()=>{const f=FRA[fraseI()];hoja(`<div class="bar"><button class="ib" data-x aria-label="Cerrar">×</button><span class="tt">De dónde salió</span><i></i></div><blockquote>${esc(f[0])}</blockquote><div><div class="b">${esc(f[1])}</div><div class="s">${esc(f[2])}${f[3]?'. Traducida al español':''}</div></div><div class="two"><button class="btn" data-o>Otra</button><button class="btn" data-n>No mostrar frases</button></div>`);$('[data-x]',dlg).onclick=()=>dlg.close();$('[data-o]',dlg).onclick=()=>{fX++;G.frase();pinta()};$('[data-n]',dlg).onclick=()=>{cambiarAj({sinFra:1});dlg.close();toast('Las puedes volver a prender en Ajustes');pinta()}};
+const autor=f=>f[1]?f[1].split(',')[0]:'Autor desconocido';
+const frase=()=>{if(aj().sinFra)return '';const f=FRA[fraseI()];return `<button class="fra" data-a="frase">${esc(f[0])} <span>${esc(autor(f))}</span></button>`};
+const fraseD=()=>{const f=FRA[fraseI()];return `<article class="frd"><span class="xs">Frase de ahorita</span><blockquote>${esc(f[0])}</blockquote><div class="fq"><b>${esc(f[1]||'Autor desconocido')}</b><span>${esc(f[2]||'Sin fuente conocida')}${f[3]?' · Traducida al español':''}</span></div>${f[4]?`<p class="fid"><b>Para hoy:</b> ${esc(f[4])}</p>`:''}<p class="xs">Cambia cada 8 horas.</p><button class="btn" data-a="fraseO">Ver otra</button></article>`};
+G.fraseO=()=>{fX++;pinta()};
+G.frase=()=>{const f=FRA[fraseI()];hoja(`<div class="bar"><button class="ib" data-x aria-label="Cerrar">×</button><span class="tt">De dónde salió</span><i></i></div><blockquote>${esc(f[0])}</blockquote><div><div class="b">${esc(f[1]||'Autor desconocido')}</div><div class="s">${esc(f[2]||'Sin fuente conocida')}${f[3]?'. Traducida al español':''}</div></div>${f[4]?`<p class="fid"><b>Para hoy:</b> ${esc(f[4])}</p>`:''}<div class="two"><button class="btn" data-o>Otra</button><button class="btn" data-n>No mostrar frases</button></div>`);$('[data-x]',dlg).onclick=()=>dlg.close();$('[data-o]',dlg).onclick=()=>{fX++;G.frase();pinta()};$('[data-n]',dlg).onclick=()=>{cambiarAj({sinFra:1});dlg.close();toast('Las puedes volver a prender en Ajustes');pinta()}};
 
 /* ---------- Día y noche ---------- */
 const TEMA=[['auto','Automático'],['dia','Día'],['noche','Noche']];
