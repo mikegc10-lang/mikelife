@@ -489,3 +489,20 @@ body[data-p=mes] :is(.b,b,strong,h2,.chip,.h){font-weight:540}body[data-p=mes] h
 .cie.fin{align-items:center;text-align:center;padding-top:24px}.luna{width:96px;height:96px;border-radius:48px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#3E2C7A,#17131F);color:#F7D774;box-shadow:0 0 40px -6px #8E6BEF}
 .noche .cir,.noche .cck,.noche .cqn{background:rgba(255,255,255,.07)}
 .cq summary em{white-space:nowrap;flex:none}.cq2{grid-template-columns:1fr}.cir .ib.ok{background:#1E9E6E;color:#fff;border-radius:22px}
+/* v24 */
+.pbt{display:flex;gap:8px}.pbt .btn{flex:1;min-height:50px;margin:0}.pbt .btn:only-child{flex:0 0 auto;padding:0 18px}
+.pjo{min-height:36px;padding:0 14px;border-radius:18px;font-size:13px;font-weight:600;background:rgba(201,179,255,.14);color:#E9DFFF}.pjo.on{background:#C9B3FF;color:#22113B}
+.pjt.ord{animation:wig .32s ease-in-out infinite alternate;position:relative}.pjt.ord:nth-child(2n){animation-delay:-.16s}@keyframes wig{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}@media (prefers-reduced-motion:reduce){.pjt.ord{animation:none}}
+.pmv{display:flex;justify-content:space-between;gap:8px}.pmv .ib{width:44px;height:36px;border-radius:12px;background:rgba(255,255,255,.12);color:#F1EAFF;font-size:22px}.pmv .ib:disabled{opacity:.25}
+.pjd2{display:flex;flex-direction:column}
+.tra summary .chv{display:flex;transition:transform .2s;opacity:.6;order:2}.tra details[open]>summary .chv{transform:rotate(90deg)}.tra summary .xs{order:3;margin-left:auto}.tra summary u{order:4}
+.mdg em{font-style:normal;font-size:9px;line-height:1.05;max-width:100%;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c);font-weight:600}.mdg .on em{color:#fff}
+.mdg button{min-height:58px}
+.cia .nn{text-align:left;color:inherit;min-height:40px;justify-content:center;background:none;padding:0}.cia .hh.fj{color:var(--acc)}
+.cia li.ed{flex-direction:column;align-items:stretch;gap:8px;padding:10px}.ehr{display:flex;gap:8px;align-items:flex-end}.ehr label{display:flex;flex-direction:column;gap:2px;font-size:12px}.ehr input{min-height:42px;border-radius:10px;border:1px solid var(--line);padding:0 8px;font-size:15px;background:transparent;color:inherit;width:100%;box-sizing:border-box}.ehr label:has([type=number]){width:76px}.ehr .btn{min-height:42px;margin-left:auto}
+.cic2{display:flex;flex-wrap:wrap;gap:8px}.cic2 button{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--ink);display:flex;align-items:center;justify-content:center}.cic2 .on{background:var(--c);color:#fff}
+.rsem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.rsem button{min-height:44px;border-radius:14px;background:var(--soft);color:var(--ink);font-weight:600}.rsem .on{background:var(--c);color:#fff}
+.cfr button b{display:flex;align-items:center;gap:6px}.cfl button i{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.noche .cic2 button,.noche .rsem button{background:rgba(255,255,255,.08)}
+.bq2 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
+.pmv .ib{display:flex;align-items:center;justify-content:center}.pbt .abr{font-size:15px}
