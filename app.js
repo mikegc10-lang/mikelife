@@ -43,6 +43,23 @@ const REP={'':'No se repite',semanal:'Cada semana',catorcenal:'Cada catorcena',m
 const TIPO={tarea:'Tarea',pago:'Pago',sub:'Suscripción',gasto:'Gasto necesario',abono:'Abono a deudas',servicio:'Servicio del carro',papel:'Papeles del carro',evento:'Evento',cobro:'Por cobrar',ahorro:'Ahorro'};
 const TIC={pago:'dinero',sub:'subs',deuda:'deuda',gasto:'dinero',abono:'deuda',servicio:'llave',papel:'recibo',evento:'mes',cobro:'entra',ahorro:'estrella'};
 const MOOD={5:['Increíble','#0B6E5B',W,'M7 13h10a5 5 0 0 1-10 0z'],4:['Bueno','#A9DFD2','#25123F','M8 14c2 2.5 6 2.5 8 0'],3:['Normal','#D9CFF0','#25123F','M8 15h8'],2:['Malo','#FFCB73','#25123F','M8 16c2-2.5 6-2.5 8 0'],1:['Horrible','#B3261E',W,'M7 17a5 5 0 0 1 10 0z']};
+/* ---------- Clasificaciones con prioridad (1 la más alta) ---------- */
+const CLS0=[{k:'salud',n:'Salud y energía',c:'#1E9E6E',ej:'Ejercicio, sueño, alimentación, médicos, descanso mental'},
+ {k:'trabajo',n:'Trabajo y desarrollo',c:'#3E6FC4',ej:'Trabajo, proyectos, aprendizaje profesional, gestión de dinero'},
+ {k:'relaciones',n:'Relaciones y entorno',c:'#D2489B',ej:'Familia, amigos, networking, mantenimiento del hogar y tus cosas'},
+ {k:'ocio',n:'Crecimiento y ocio',c:'#D99A00',ej:'Hobbies, proyectos personales sin fines de lucro, tiempo libre sin culpa'},
+ {k:'logistica',n:'Logística',c:'#7C7A93',ej:'Tareas de 15 min o menos: responder mensajes, organizar la semana'}];
+const clsOrden=()=>{const o=aj().prioCls||[];return [...CLS0].sort((a,b)=>(o.indexOf(a.k)+1||CLS0.indexOf(a)+1)-(o.indexOf(b.k)+1||CLS0.indexOf(b)+1))};
+const clsDe=k=>CLS0.find(x=>x.k===k)||CLS0[3],prio=k=>clsOrden().findIndex(x=>x.k===k)+1||5;
+const clsOps=()=>clsOrden().map((x,i)=>[x.k,`${i+1}. ${x.n}`]);
+const CLSA={dinero:'trabajo',auto:'relaciones',gente:'relaciones',salud:'salud',proyectos:'trabajo',planes:'ocio',casa:'relaciones',trabajo:'trabajo'};
+const clsP=p=>p?.cls||({dinero:'trabajo',inversion:'trabajo',crecer:'trabajo'}[p?.clase]||'ocio');
+const clsI=x=>x.cls||(x.pid&&uno(x.pid)?clsP(uno(x.pid)):CLSA[x.area]||CLSA[(x.areas||[])[0]]||'logistica');
+const COLS=['#8E6BEF','#1E9E6E','#3E6FC4','#E0653A','#D99A00','#D2489B','#2BB3C0','#7C7A93'];
+const colI=x=>x.color||clsDe(clsI(x)).c;
+const prioClsF=()=>{const dib=()=>{hoja(`<span class="tt">Prioridad de tus clasificaciones</span><p class="s">1 es lo más importante. No es urgencia, solo qué va primero.</p><div class="cfl">${clsOrden().map((x,i,a)=>`<div class="pcl" style="--c:${x.c}"><b>${i+1}</b><span><b>${x.n}</b><small>${x.ej}</small></span><button class="ib" data-pu="${i}" aria-label="Subir ${x.n}" ${i?'':'disabled'}>↑</button><button class="ib" data-pd="${i}" aria-label="Bajar ${x.n}" ${i<a.length-1?'':'disabled'}>↓</button></div>`).join('')}</div>`);
+  const mv=(i,j)=>{const o=clsOrden().map(x=>x.k);[o[i],o[j]]=[o[j],o[i]];J.no=1;cambiarAj({prioCls:o});J.no=0;pinta();dib()};
+  $$('[data-pu]',dlg).forEach(b=>b.onclick=()=>mv(+b.dataset.pu,+b.dataset.pu-1));$$('[data-pd]',dlg).forEach(b=>b.onclick=()=>mv(+b.dataset.pd,+b.dataset.pd+1))};dib()};
 /* Escala con fueguitos: lo peor en naranja, lo mejor en azul intenso con aura azul eléctrica */
 const FUEGO={1:['#FF3D00','#FF7A1A','#FFC14D'],2:['#FF7A1A','#FFA235','#FFE08A'],3:['#B07BE8','#D7A9F5','#FFE7F6'],4:['#3D8BFF','#7FC2FF','#E3F4FF'],5:['#0A2BFF','#2F6BFF','#B9F6FF']};let fId=0;
 const cara=(l,s)=>{const[n]=MOOD[l],[a,b,c]=FUEGO[l],k='fg'+(++fId);return `<svg class="fx f${l}" role="img" aria-label="${n}" width="${s}" height="${s}" viewBox="0 0 24 24"><defs><radialGradient id="${k}" cx="50%" cy="72%" r="60%"><stop offset="0" stop-color="${c}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></radialGradient></defs>${l>=4?`<circle class="au" cx="12" cy="14" r="10.5" fill="${l===5?'#7DF9FF':'#9FD4FF'}"/>`:''}<g class="fl"><path d="M12 1.6c1.5 3.6 5.6 5.7 5.6 11.1A5.6 5.6 0 0 1 12 22.4a5.6 5.6 0 0 1-5.6-5.6c0-2.9 1.5-4.6 2.8-5.9.2 1.9 1 3 2.1 3.5 0-3.8-1-6.6.7-12.8z" fill="url(#${k})"/><path class="co" d="M12 12.6c1 2 2.9 3.1 2.9 5.4A2.9 2.9 0 0 1 12 20.9 2.9 2.9 0 0 1 9.1 18c0-1.8 1.8-3 2.9-5.4z" fill="${l===5?'#FFFFFF':c}" opacity=".9"/></g>${l===5?'<g class="ch" fill="#7DF9FF"><circle cx="4" cy="8" r=".9"/><circle cx="20.5" cy="6" r=".7"/><circle cx="19" cy="17" r=".8"/></g>':''}</svg>`};
@@ -177,7 +194,7 @@ function fPend(id,pre={}){
   const v=id?{...uno(id)}:{tipo:'tarea',area:'planes',date:'',repeat:'',...pre};v.areas=areasDe(v);const hi=id&&(v.hist||[]).length;
   const hh=hi?`<div class="card">${v.hist.map((h,i)=>[h,i]).slice(-4).reverse().map(([h,i])=>`<div class="row"><div><div class="b">${h.amount?'Pagado '+peso(h.amount):'Hecho'}</div><div class="xs">${corta(h.date)}</div></div><button class="btn d" style="min-height:44px;font-size:14px" data-a="quitaHist" data-k="${id}" data-i="${i}">Quitar</button></div>`).join('')}</div>`:'',mvp=id?historia({n:v.n,pend:id}):[];for(const h of v.hist||[])if(id&&h.amount&&!mvp.some(m=>m.date===h.date&&m.amount===h.amount))mvp.push({type:'gasto',amount:h.amount,date:h.date,note:v.n});mvp.sort((a,b)=>b.date.localeCompare(a.date));
   formulario({t:id?esc(v.n):'Nuevo',v,det:id&&(v.amount||hi)&&hojaDet(detalle({mv:mvp,plan:mensual(v),hist:hh,lista:!hi,arriba:v.amount?`<div class="gra"><b>${peso(+v.amount)}</b><span>${[REP[v.repeat||'']!==REP['']&&REP[v.repeat],v.date&&corta(v.date).toLowerCase(),mensual(v)&&peso(Math.round(mensual(v)*12))+' al año'].filter(Boolean).join(' · ')}</span></div>`:''}),1),campos:[
-    ['n','¿Qué es?','txt',{ph:'Ej. Seguro del auto'}],['tipo','Tipo','sel',{op:Object.entries(TIPO).filter(([k])=>k!=='deuda'&&k!=='gasto'||k===v.tipo)}],['areas','¿De qué partes de tu vida es?','multi',{op:areas().map(a=>[a.k,a.n]),nota:'Puedes marcar varias'}],
+    ['n','¿Qué es?','txt',{ph:'Ej. Seguro del auto'}],['tipo','Tipo','sel',{op:Object.entries(TIPO).filter(([k])=>k!=='deuda'&&k!=='gasto'||k===v.tipo)}],['areas','¿De qué partes de tu vida es?','multi',{op:areas().map(a=>[a.k,a.n]),nota:'Puedes marcar varias'}],['cls','Clasificación','sel',{op:clsOps(),def:clsI(v)}],['color','Color','sel',{op:[['','El de su clasificación'],['#8E6BEF','Morado'],['#1E9E6E','Verde'],['#3E6FC4','Azul'],['#E0653A','Naranja'],['#D99A00','Mostaza'],['#D2489B','Rosa'],['#2BB3C0','Turquesa']],def:v.color||''}],
     [['date','Fecha','date'],['repeat','Se repite','sel',{op:Object.entries(REP)}]],['amount','Monto','din'],
     ['quedan','Pagos que faltan','n',{si:o=>o.tipo==='deuda'}],['km','Kilometraje en que toca','n',{si:o=>o.tipo==='servicio',ph:'Ej. 60000'}],
     ['usos','Veces que la usas al mes','n',{si:o=>o.tipo==='sub',ph:'Ej. 12'}],'mas',['avisa','Avisarme','sel',{op:[['','Como en Avisos'],['30','Desde 30 días antes'],['15','Desde 15 días antes'],['7','Desde 7 días antes'],['3','Desde 3 días antes'],['1','Un día antes']],si:o=>o.date}],['imp','Es importante','chk'],['note','Notas','largo'],['datos','Tus propios datos','pares'],['fotos','Fotos o capturas','fotos']],
@@ -415,10 +432,10 @@ function pinta(){
   const[r,a]=(decodeURIComponent(location.hash.slice(1))||'anotar').split(/\/(.*)/s),k=V[r]?r:'anotar',x=k+'/'+(a||''),y=scrollY,nueva=x!==ultima;
   if(nueva&&son){son.a.pause();son=null}
   $('#v').innerHTML=V[k](a);imgs($('#v'));scrollTo(0,nueva?0:y);ultima=x;
-  const tab0={cierre:'anotar',agenda:'agenda',orbita:'',prioridad:'agenda',proyectos:'proyectos',proyecto:'proyectos',amigos:'proyectos',persona:'proyectos',carro:'proyectos',cambios:'anotar',registro:'orbita',datos:'mes',anotar:'anotar',marea:'dinero',ideas:'dinero',deudas:'dinero',deuda:'dinero',plan:'dinero',necesarios:'dinero',ticket:'anotar',diario:'proyectos',dia:'proyectos',diarioA:'proyectos',recordatorios:'diario',avisos:'orbita',dinero:'dinero',gastos:'dinero',presupuesto:'dinero',suscripciones:'dinero',ahorro:'dinero',comparar:'dinero',tarjetas:'dinero',comprobantes:'dinero',categorias:'dinero'}[k]||'mes',tab=tab0==='dinero'?'':tab0==='diario'||k==='dia'?'proyectos':tab0;
+  const tab0={cierre:'anotar',agenda:'agenda',mes:'agenda',orbita:'',prioridad:'agenda',proyectos:'proyectos',proyecto:'proyectos',amigos:'proyectos',persona:'proyectos',carro:'proyectos',cambios:'anotar',registro:'orbita',datos:'agenda',anotar:'anotar',marea:'dinero',ideas:'dinero',deudas:'dinero',deuda:'dinero',plan:'dinero',necesarios:'dinero',ticket:'anotar',diario:'proyectos',dia:'proyectos',diarioA:'proyectos',recordatorios:'diario',avisos:'orbita',dinero:'dinero',gastos:'dinero',presupuesto:'dinero',suscripciones:'dinero',ahorro:'dinero',comparar:'dinero',tarjetas:'dinero',comprobantes:'dinero',categorias:'dinero'}[k]||'mes',tab=tab0==='dinero'?'':tab0==='diario'||k==='dia'?'proyectos':tab0;
   document.body.dataset.p=k;cielo();$('meta[name=theme-color]').content=noche()?'#05030B':{mes:'#D3E4FF',orbita:'#0F3B2E',marea:'#E6DEFF',ticket:'#F4F0FF',anotar:'#F4F0FF',proyectos:'#17131F',proyecto:'#17131F'}[k]||'#EFEAFB';
   if(nueva){const v=$('#v');v.classList.remove('ent');void v.offsetWidth;v.classList.add('ent')}
-  $('#nav').innerHTML=[['anotar','Captura'],['agenda','Agenda'],['mes','Mes'],['proyectos','Proyectos']].map(([h,l])=>`<a href="#${h}" class="${tab===h?'on':''} ${h==='anotar'?'gr':''}" ${tab===h?'aria-current="page"':''}>${ic(h,'currentColor',h==='anotar'?28:24)}<span>${l}</span></a>`).join('');
+  $('#nav').innerHTML=[['agenda','Agenda'],['anotar','Captura'],['proyectos','Proyectos']].map(([h,l])=>`<a href="#${h}" class="${tab===h?'on':''} ${h==='anotar'?'gr':''}" ${tab===h?'aria-current="page"':''}>${ic(h,'currentColor',h==='anotar'?28:24)}<span>${l}</span></a>`).join('');
   if(H[k])H[k](a);tinte();
 }
 /* Tinte: el color de fondo se va mezclando al bajar o al cambiar de opción */
@@ -431,7 +448,7 @@ addEventListener('hashchange',()=>{if(dlg.open&&!dlg.dataset.fijo)dlg.close();pi
 const diarioC=(f,c)=>poner('diario',{...(uno('diario-'+f)||{}),...c,date:f},'diario-'+f);
 const G={
   mesM:d=>{vm=moverM(vm,+d.n);vsel='';pinta()},diarioM:d=>{dm=moverM(dm,+d.n);pinta()},gastosM:d=>{gf=Math.min(0,gf+ +d.n);pinta()},
-  filtro:d=>{vf=d.k;pinta();$('.chip.on')?.scrollIntoView({inline:'center',block:'nearest'})},dia:d=>{vsel=vsel===d.d?'':d.d;pinta()},
+  filtro:d=>{vf=d.k;pinta();$('.chip.on')?.scrollIntoView({inline:'center',block:'nearest'})},dia:d=>{if(document.body.dataset.p==='agenda'||document.body.dataset.p==='mes')return ir('agenda/'+d.d);vsel=vsel===d.d?'':d.d;pinta()},
   tipoDia:d=>{poner('dia',{...(uno('dia-'+d.d)||{}),date:d.d,tipo:d.k,hora:''},'dia-'+d.d);pinta()},
   nuevoEn:d=>fPend(null,{date:d.d,area:vf==='todo'?'planes':vf}),
   pend:d=>fPend(null,{area:d.area||'planes',...(d.tipo?{tipo:d.tipo}:{}),...(d.n?{n:d.n}:{}),...(d.rep?{repeat:d.rep}:{})}),
@@ -491,3 +508,5 @@ document.addEventListener('submit',async e=>{
   }
 });
 D.alCambiar=()=>{const a=document.activeElement;if(dlg.open||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;pinta()};
+
+G.prioCls=prioClsF;
