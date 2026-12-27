@@ -1,11 +1,137 @@
 # Mi vida
 
-App personal para el teléfono. **Hoy** (antes Órbita) muestra proyectos, planes y recordatorios del día; los pagos solo entran cuando urgen. **Dinero** dice cuánto tienes, debes y necesitas. **Anotar** registra todo y permite deshacer. También hay mes, proyectos por días, amigos, auto en 3D, diario y datos para analizar.
+App personal para el teléfono: tiempo, proyectos, relaciones, dinero y diario en un solo lugar.
 
-- Funciona sin internet. Todo se guarda en el teléfono y se copia a Supabase al iniciar sesión.
-- `datos.js` guarda, sincroniza y lleva el historial para deshacer; `app.js` pantallas base; `vivo.js` cálculos y lectura de frases; `control.js` gastos, suscripciones, presupuesto y avisos; `deudas.js` Dinero y deudas; `vida.js` Órbita, Proyectos y Amigos; `anotar.js` Anotar; `auto.js` Auto; `analiza.js` explorador y descargas; `mas.js` registro, detalle de gastos, frases y modo noche; `arranque.js` inicia todo.
-- `auto3d.js` se genera desde `fuente/auto3d.src.js` con three y esbuild. Es un modelo propio, no el oficial de SEAT.
-- `supabase/migrations` tiene la estructura de la base. La llave que aparece en `datos.js` es la pública; cada renglón solo lo ve su dueño.
-- Al publicar un cambio hay que subir el número de `CACHE` en `sw.js` para que el teléfono lo tome.
-- La app anterior, Mis Proyectos, está en la rama `mis-proyectos-original`.
-- Antes de cada publicación corre `python3 version.py`: sube la versión de los archivos para que el teléfono baje la nueva.
+- **En línea:** https://mikegc10-lang.github.io/mikelife/
+- **Versión actual:** 32 (27 de diciembre de 2026)
+- Se instala desde Safari con *Compartir → Agregar a pantalla de inicio*.
+- Funciona sin internet. Todo se guarda en el teléfono y se copia a Supabase cuando inicias sesión.
+
+---
+
+## Pestañas
+
+La barra de abajo tiene tres pestañas: **Agenda · Captura · Proyectos**. La app abre en **Captura**.
+
+### Agenda
+
+**Vista del mes (lo primero que ves)**
+- Título del mes con el botón de día/noche y las flechas para cambiar de mes.
+- Debajo del título va la frase del día, con su autor.
+- El calendario solo marca **hitos**, no las actividades del día:
+  - ◆ **Entrega:** la fecha de entrega de un proyecto.
+  - ○ **Meta:** el día de la última actividad con fecha de cada meta.
+  - ▬ **Evaluación:** pendientes de tipo *Evaluación o entrega*, o con palabras como examen, presentación o entrega.
+- Debajo del calendario hay dos filas de filtros, sin "Todo": **clasificaciones** y **proyectos**. Si tocas un filtro otra vez, se quita.
+- Tocar un día abre la vista del día.
+
+**Vista del día**
+- "‹ Mes" para regresar, el día como título, botón de tamaño (zoom) y botón de día/noche.
+- La **semana** del día elegido, de lunes a domingo.
+- La fila **Mi día**, con el tipo de día y la entrada a rutinas.
+- **Organizador de horas (time blocking):**
+  - Es una caja que se desliza con el dedo hacia arriba y hacia abajo.
+  - Empieza a las **6 a.m.**, o una hora antes de la primera actividad si hay algo más temprano. La hora se cambia en el botón de tamaño: de 4 a 8 a.m.
+  - "**+**" agrega una actividad.
+  - "**N por acomodar**" abre una burbuja con lo que no tiene hora. Arrastras una actividad a la hora, o la tocas y luego tocas la hora.
+  - El botón del reloj cambia los cortes: cada 15, 30 o 45 minutos, o por hora.
+  - Si mantienes presionado un bloque, lo mueves. Si lo tocas, editas nombre, clasificación, color, hora y duración.
+
+**Mi día (hoja con dos páginas)**
+1. **Tus días:** eliges una rutina y tocas los días del calendario en que la haces. Un día puede tener varias rutinas, y "Quitar rutinas" las limpia.
+2. **Arma tus días:** tiene tres secciones.
+   - **Actividades:** nombre, color, clasificación, si pertenece a un proyecto, y horario (*cuánto tarda* o *inicio y fin*).
+   - **Configuraciones:** un conjunto de actividades en orden, con su tiempo esperado (por ejemplo, Mañana = 35 min).
+   - **Rutinas:** una o más configuraciones dentro de un horario (por ejemplo, Trabajo de 10 a 22). Muestra la hora de cada actividad, avisa si no cabe en el horario, y tiene tipo de día, color, ícono y repetición semanal (se pone sola en las próximas 4 semanas).
+
+  Todo se puede editar, duplicar y borrar.
+
+### Captura
+
+- Tarjetas para anotar rápido: Recordar, Diario, Dinero, Sueño, Vi a alguien, Aboné, Gasolina y **Frase del día** (con autor, fuente y una idea para hoy).
+- Desde las 6 p.m. aparece **Cierra tu día**, con 4 pasos:
+  1. Lo de hoy: marcar lo hecho o pasarlo a mañana. Cada actividad dice de qué proyecto es.
+  2. Lo que no anotaste.
+  3. Dinero de hoy.
+  4. Diario con chequeo.
+
+### Proyectos
+
+1. **Mi Diario** en una tarjeta delgada, con los fueguitos del día y el botón para cerrar el día.
+2. Un rectángulo dividido en dos: **Proyectos** a la izquierda y **De siempre** a la derecha (Amigos, Auto y Análisis del diario).
+3. **Tus proyectos:**
+   - Agrupados por clasificación en orden de prioridad, con un filtro por clasificación.
+   - "Ordenar", o mantener presionado un proyecto, permite cambiar su orden dentro de su grupo.
+4. **Tus pasos · Avances:** cada proyecto muestra un camino dividido por metas que se llena con tu avance, el % grande y un marcador en la meta donde vas.
+
+**Dentro de cada proyecto**
+- Arriba, *Abrir [app]* y *Editar* en la misma línea.
+- Después: datos, **misión** y el **trayecto de metas**. Las metas se pliegan o se abren, y la app recuerda cómo las dejaste.
+- **Nueva meta:** *Guardar* o *Planear con Claude*. Claude propone actividades y tú autorizas cuáles se agregan y se programan.
+
+**Amigos:** burbujas con foto, apodo o iniciales. El aro de color indica qué tan alejados están. Al tocar una burbuja se abre su perfil.
+
+---
+
+## Clasificaciones
+
+Las usan actividades y proyectos. 1 es la de mayor prioridad (no es urgencia).
+
+| # | Clasificación | Incluye |
+|---|---|---|
+| 1 | Salud y energía | Ejercicio, sueño, alimentación, médicos, descanso mental |
+| 2 | Trabajo y desarrollo | Trabajo, proyectos, aprendizaje profesional, gestión de dinero |
+| 3 | Relaciones y entorno | Familia, amigos, networking, mantenimiento del hogar y pertenencias |
+| 4 | Crecimiento y ocio | Hobbies, proyectos personales sin fines de lucro, tiempo libre sin culpa |
+| 5 | Logística | Tareas operativas de 15 min o menos: responder mensajes, organizar la semana |
+
+El orden de prioridad se cambia en **Ajustes → Tus clasificaciones**. Si una actividad no tiene color propio, usa el de su clasificación.
+
+---
+
+## Diario
+
+- **Fueguitos animados:** naranja es lo peor; azul intenso con aura eléctrica es lo mejor.
+- **Chequeo de hoy:**
+  - Cuerpo: energía, movimiento, agua y comida.
+  - Mente: estrés y lo que te dio vueltas.
+  - Emociones: las que sentiste y algo que agradeces.
+  - Aprendizaje: lo que aprendiste y minutos de lectura.
+- **Análisis:** promedio, racha, línea de ánimo, día de la semana, turno contra descanso, sueño, chequeo y hallazgos.
+
+---
+
+## Archivos
+
+| Archivo | Qué hace |
+|---|---|
+| `index.html` | Carga todo; los archivos llevan su huella `?h=` |
+| `arranque.js` | Inicia la app y el service worker; guarda `window.VER` |
+| `datos.js` | Guarda en IndexedDB, sincroniza con Supabase y lleva el historial para deshacer |
+| `app.js` | Pantallas base, formularios, hojas, fueguitos, clasificaciones, Mes y diario |
+| `agenda.js` | Agenda (mes y día), organizador de horas, Mi día (actividades, configuraciones, rutinas) |
+| `vida.js` | Proyectos, metas, avances, Claude, amigos y perfiles, análisis del diario, cierre del día |
+| `anotar.js` | Captura |
+| `mas.js` | Frases, registro, ajustes, modo noche |
+| `vivo.js`, `control.js`, `deudas.js`, `analiza.js`, `auto.js` | Cálculos, gastos, deudas, explorador de datos, auto |
+| `auto3d.js` | Se genera desde `fuente/auto3d.src.js` con three y esbuild (modelo propio, no el oficial de SEAT) |
+| `estilo.css` | Todos los estilos |
+| `sw.js` | Lo genera `version.py`. La página se pide primero a la red y, si tarda más de 4 s, sale de la copia guardada. El resto se toma de la copia; solo baja lo que cambió, uno por uno y con reintentos |
+| `supabase/migrations` | Estructura de la base. La llave de `datos.js` es la pública; cada renglón solo lo ve su dueño |
+
+### Tipos de dato que se guardan
+
+`pend`, `proyecto` (con `tasks`, `cls`, `orden`, `mision`), `mov`, `diario`, `dia` (`tipo`, `cfgs`, `proys`), `actividad`, `conjunto` (configuración), `plantilla` (rutina), `persona`, `encuentro`, `ajustes` (`prioCls`, `ini0`, `zoom`, `gran`…).
+
+---
+
+## Publicar un cambio
+
+```bash
+python3 version.py        # sube la versión y la huella de cada archivo y regenera sw.js
+git add -A && git commit -m "..." && git push origin HEAD:main
+```
+
+GitHub Pages publica en uno o dos minutos. En el teléfono hay que cerrar y abrir la app (con buena señal la primera vez) o usar **Ajustes → Buscar actualización**.
+
+La app anterior, Mis Proyectos, está en la rama `mis-proyectos-original`.

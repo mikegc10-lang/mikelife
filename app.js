@@ -40,7 +40,7 @@ const cat=(t,k)=>cats(t,1).find(c=>c.k===k)||{n:'Sin categoría'};
 const enA=(p,k)=>(p.areas||[p.area]).includes(k);
 const areasDe=p=>p.areas?.length?p.areas:[p.area||'planes',...(p.amount&&(p.area||'')!=='dinero'?['dinero']:[])];
 const REP={'':'No se repite',semanal:'Cada semana',catorcenal:'Cada catorcena',mensual:'Cada mes',bimestral:'Cada 2 meses',semestral:'Cada 6 meses',anual:'Cada año'};
-const TIPO={tarea:'Tarea',pago:'Pago',sub:'Suscripción',gasto:'Gasto necesario',abono:'Abono a deudas',servicio:'Servicio del carro',papel:'Papeles del carro',evento:'Evento',cobro:'Por cobrar',ahorro:'Ahorro'};
+const TIPO={tarea:'Tarea',eval:'Evaluación o entrega',pago:'Pago',sub:'Suscripción',gasto:'Gasto necesario',abono:'Abono a deudas',servicio:'Servicio del carro',papel:'Papeles del carro',evento:'Evento',cobro:'Por cobrar',ahorro:'Ahorro'};
 const TIC={pago:'dinero',sub:'subs',deuda:'deuda',gasto:'dinero',abono:'deuda',servicio:'llave',papel:'recibo',evento:'mes',cobro:'entra',ahorro:'estrella'};
 const MOOD={5:['Increíble','#0B6E5B',W,'M7 13h10a5 5 0 0 1-10 0z'],4:['Bueno','#A9DFD2','#25123F','M8 14c2 2.5 6 2.5 8 0'],3:['Normal','#D9CFF0','#25123F','M8 15h8'],2:['Malo','#FFCB73','#25123F','M8 16c2-2.5 6-2.5 8 0'],1:['Horrible','#B3261E',W,'M7 17a5 5 0 0 1 10 0z']};
 /* ---------- Clasificaciones con prioridad (1 la más alta) ---------- */
@@ -96,6 +96,16 @@ function pendientes(){
     p.d=d;p.nivel=d<=1||(p.imp&&d<=3)||(p.kmf!==null&&p.kmf<=0)?0:d<=7||(p.kmf!==null&&p.kmf<=500)?1:p.date?2:p.imp?1:3}
   return o.sort((a,b)=>a.nivel-b.nivel||a.d-b.d||(b.imp?1:0)-(a.imp?1:0)||String(a.n).localeCompare(b.n));
 }
+let vfC='';
+const clsE=e=>{const m=String(e.ref||'').match(/^tar:([^:]+):(.+)$/);if(m){const p=uno(m[1]),t=p?.tasks?.find(x=>x.id===m[2]);return t?.cls||clsP(p)}const r=String(e.ref||'').match(/^pend:(.+)$/),o=r&&uno(r[1]);return o?clsI(o):clsI(e)};
+/* hitos del calendario: entregas, metas y evaluaciones (no las actividades de cada día) */
+function hitos(a,b){const o=[],en=d=>d&&d>=a&&d<=b,RX=/examen|evaluaci|presentaci|entrega|revisi[oó]n final/i;
+  for(const p of todos('proyecto')){if(p.status==='hecho')continue;const c=clsDe(clsP(p)).c;if(en(p.due))o.push({date:p.due,k:'ent',n:'Entrega: '+p.n,c});
+    const g={};for(const t of p.tasks||[])(g[t.etapa||'Pasos']=g[t.etapa||'Pasos']||[]).push(t);
+    for(const[m,ts]of Object.entries(g)){if(ts.every(t=>t.done))continue;const fs=ts.map(t=>t.date).filter(Boolean).sort();const f=fs.at(-1);if(fs.length&&en(f))o.push({date:f,k:'meta',n:'Meta: '+m+' ('+p.n+')',c})}
+    for(const t of p.tasks||[])if(!t.done&&en(t.date)&&RX.test(t.t))o.push({date:t.date,k:'eva',n:t.t,c})}
+  for(const x of todos('pend'))if(!x.done&&en(x.date)&&(x.tipo==='eval'||RX.test(x.n)))o.push({date:x.date,k:'eva',n:x.n,c:colI(x)});
+  return o}
 const pidDe=e=>{const m=String(e.ref||'').match(/^(?:tar|proy):([^:]+)/);return m?m[1]:e.pid||''};
 function enRango(a,b){ // apariciones en el calendario, incluidas las repeticiones
   const o=[];
@@ -274,15 +284,17 @@ const faltaDiario=()=>{const n=new Date(),h=p2(n.getHours())+':'+p2(n.getMinutes
 
 const V={
 mes(){
-  const{pri,dias}=celdas(vm),ult=dias[dias.length-1],t=hoy(),enMesF=x=>vm===x.slice(0,7),okF=e=>vf==='todo'||(vf.startsWith('p:')?pidDe(e)===vf.slice(2):enA(e,vf)),todosM=enRango(dias[0],ult),ev=todosM.filter(okF),por={};
-  for(const e of ev)(por[e.date]=por[e.date]||[]).push(e);
+  const{pri,dias}=celdas(vm),ult=dias[dias.length-1],t=hoy(),enMesF=x=>vm===x.slice(0,7),okF=e=>(vf==='todo'||(vf.startsWith('p:')?pidDe(e)===vf.slice(2):enA(e,vf)))&&(!vfC||clsE(e)===vfC),hs=hitos(dias[0],ult),porH={},todosM=enRango(dias[0],ult),ev=todosM.filter(okF),por={};
+  for(const e of ev)(por[e.date]=por[e.date]||[]).push(e);for(const e of hs)(porH[e.date]=porH[e.date]||[]).push(e);
   const ar=areas(),mesT=fecha(dias[0],{month:'long'}),y=vm.slice(0,4);
   const lim=[mas(t,10),ult].sort()[enMesF(t)?1:0],prox=enRango(t,lim).filter(okF),venc=pendientes().filter(p=>p.d<0&&okF(p));
   const enMes=vm===t.slice(0,7),lista=vsel?por[vsel]||[]:enMes?[...venc,...prox].slice(0,8):ev;
   const n=lista.length,hayAlgo=todos('pend').length+todos('cuenta').length+todos('proyecto').length+todos('mov').length;
   return cab(mesT+(y!==t.slice(0,4)?' '+y:''),n?`${n} ${n===1?'cosa':'cosas'} ${vsel?'ese día':enMes?'por venir':'en el mes'}`:'Sin pendientes aquí',`<div style="display:flex;gap:8px"><button class="ib" data-a="tema" aria-label="${noche()?'Modo día':'Modo noche'}">${ic(noche()?'sol':'luna')}</button>${flechas('mesM')}</div>`)
-  +`<div class="chips">${[['todo','Todo'],...ar.filter(a=>a.k!=='proyectos'&&(vf===a.k||todosM.some(e=>enA(e,a.k)))).map(a=>[a.k,a.n,a.c]),...todos('proyecto').filter(p=>p.status==='activo'&&todosM.some(e=>pidDe(e)===p.id)).map(p=>['p:'+p.id,p.n,linP(p.id)])].map(([k,l,c])=>`<button class="chip ${vf===k?'on':''}" data-a="filtro" data-k="${k}" aria-pressed="${vf===k}">${c?`<i class="dot" style="background:${c}"></i>`:''}${esc(l)}</button>`).join('')}</div>`
-  +`<div class="cal">${L7}${'<span></span>'.repeat(pri)}${dias.map(d=>{const c=[...new Set((por[d]||[]).flatMap(e=>e.areas||[e.area]).map(x=>area(x).c))].slice(0,3);return `<button data-a="dia" data-d="${d}" class="${d===t?'hoy':''} ${d===vsel?'sel':''}" aria-label="${fecha(d)}${c.length?', '+por[d].length+' pendientes':''}"><span>${+d.slice(8)}</span><span class="dots">${c.map(x=>`<i class="dot" style="background:${d===t?W:x}"></i>`).join('')}</span></button>`}).join('')}</div>`
+  +`<div class="cal">${L7}${'<span></span>'.repeat(pri)}${dias.map(d=>{const H2=porH[d]||[];return `<button data-a="dia" data-d="${d}" class="${d===t?'hoy':''} ${d===vsel?'sel':''}" aria-label="${fecha(d)}${H2.length?', '+H2.map(x=>x.n).join(', '):''}"><span>${+d.slice(8)}</span><span class="dots">${H2.slice(0,3).map(x=>`<i class="hit h-${x.k}" style="--c:${d===t?W:x.c}"></i>`).join('')}</span></button>`}).join('')}</div>
+  <div class="hley"><span><i class="hit h-ent"></i>Entrega</span><span><i class="hit h-meta"></i>Meta</span><span><i class="hit h-eva"></i>Evaluación</span></div>`
+  +`<div class="chips mfc">${clsOrden().map((x,i)=>`<button class="chip ${vfC===x.k?'on':''}" data-a="filtroC" data-k="${x.k}" aria-pressed="${vfC===x.k}"><i class="dot" style="background:${x.c}"></i>${i+1}. ${x.n}</button>`).join('')}</div>`
+  +`<div class="chips mfc">${todos('proyecto').filter(p=>p.status==='activo').sort((a,b)=>prio(clsP(a))-prio(clsP(b))).map(p=>[`p:${p.id}`,p.n,clsDe(clsP(p)).c]).map(([k,l,c])=>`<button class="chip ${vf===k?'on':''}" data-a="filtro" data-k="${k}" aria-pressed="${vf===k}"><i class="dot" style="background:${c}"></i>${esc(l)}</button>`).join('')}</div>`
   +(!hayAlgo?bienvenida():viejos().length?`<div class="card pad stack"><div class="b">También encontré en este teléfono</div>${viejos().map(x=>`<button class="btn p" data-a="traer" data-k="${x.k}">Pasar ${esc(x.t)}</button>`).join('')}</div>`:'')
   +(faltaDiario()&&!vsel?`<a class="warn" href="#diario"><div class="b">¿Cómo estuvo tu día?</div><div style="font-size:14px">Falta tu diario de hoy</div></a>`:'')
   +(vsel?`<section><h2>${fecha(vsel)}</h2><div class="seg" style="margin-bottom:10px">${Object.entries(DT).map(([k,l])=>`<button class="${diaTipo(vsel)===k?'on':''}" data-a="tipoDia" data-d="${vsel}" data-k="${k}" aria-pressed="${diaTipo(vsel)===k}">${l}</button>`).join('')}</div>${lista.length?`<div class="card">${lista.map(filaP).join('')}</div>`:''}<div class="two" style="margin-top:10px">${bot('nuevoEn','mas','Agregar',`data-d="${vsel}"`)}${vsel<=t?`<a class="btn" href="#dia/${vsel}">${ic('diario',A,20)}Diario</a>`:''}</div></section>`
@@ -448,7 +460,8 @@ addEventListener('hashchange',()=>{if(dlg.open&&!dlg.dataset.fijo)dlg.close();pi
 const diarioC=(f,c)=>poner('diario',{...(uno('diario-'+f)||{}),...c,date:f},'diario-'+f);
 const G={
   mesM:d=>{vm=moverM(vm,+d.n);vsel='';pinta()},diarioM:d=>{dm=moverM(dm,+d.n);pinta()},gastosM:d=>{gf=Math.min(0,gf+ +d.n);pinta()},
-  filtro:d=>{vf=d.k;pinta();$('.chip.on')?.scrollIntoView({inline:'center',block:'nearest'})},dia:d=>{if(document.body.dataset.p==='agenda'||document.body.dataset.p==='mes')return ir('agenda/'+d.d);vsel=vsel===d.d?'':d.d;pinta()},
+  filtroC:d=>{vfC=vfC===d.k?'':d.k;pinta()},
+  filtro:d=>{vf=vf===d.k?'todo':d.k;pinta();$('.chip.on')?.scrollIntoView({inline:'center',block:'nearest'})},dia:d=>{if(document.body.dataset.p==='agenda'||document.body.dataset.p==='mes')return ir('agenda/'+d.d);vsel=vsel===d.d?'':d.d;pinta()},
   tipoDia:d=>{poner('dia',{...(uno('dia-'+d.d)||{}),date:d.d,tipo:d.k,hora:''},'dia-'+d.d);pinta()},
   nuevoEn:d=>fPend(null,{date:d.d,area:vf==='todo'?'planes':vf}),
   pend:d=>fPend(null,{area:d.area||'planes',...(d.tipo?{tipo:d.tipo}:{}),...(d.n?{n:d.n}:{}),...(d.rep?{repeat:d.rep}:{})}),
