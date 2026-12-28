@@ -196,5 +196,5 @@ const agDia=V.agenda;
 V.agenda=a=>{if(a&&/^\d{4}-\d{2}-\d{2}$/.test(a)){if(agD!==a){agD=a;H.agenda.ya=0}return agDia()}
   agD='';const F_=FRA[fraseI()],m=V.mes();
   const fr=aj().sinFra?'':`<button class="afr am" data-a="frase">${esc(F_[0])} <span>— ${esc(autor(F_))}</span></button>`;
-  const i=m.indexOf('<div class="cal">');let o=i>0?m.slice(0,i)+'<p class="xs agh">Toca un día para armarlo</p>'+m.slice(i):m;const j=o.indexOf('</h1>');return j>0?o.slice(0,j+5)+fr+o.slice(j+5):fr+o};
+  const i=m.indexOf('<div class="amf">');return i>0?m.slice(0,i)+fr+m.slice(i):fr+m};
 const hAgDia=H.agenda;H.agenda=()=>{if($('#hrs'))hAgDia();else H.mes&&H.mes()};

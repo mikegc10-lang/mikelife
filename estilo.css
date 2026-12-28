@@ -557,3 +557,11 @@ body[data-p=proyectos] .pjf .chip{background:rgba(255,255,255,.08);color:#E9DFFF
 @keyframes cae{0%{transform:translateY(-34px) scaleY(.4);opacity:0}70%{opacity:1}85%{transform:translateY(4px) scaleY(1.1)}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.pjc.fu .ign .fx,.rayo.cae{animation:none}}
 .pjc.fu button.on{background:rgba(27,20,38,.14);box-shadow:inset 0 0 0 2px rgba(27,20,38,.35)}
+/* v35 — Agenda según el dibujo */
+.amh{align-items:center}.amh h1{font-size:40px;letter-spacing:-.03em;margin:0}.amb{display:flex;gap:8px;align-items:center}
+.afr.am{display:block;width:100%;margin:2px 0 0;padding:0;text-align:left;font-size:17px;line-height:1.45;white-space:normal;background:none}.afr.am span{display:block;margin-top:4px;font-size:13px;white-space:normal}
+.amf{display:flex;justify-content:space-between;gap:12px}.amd{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:14px;background:var(--soft);color:var(--ink);font-weight:600;font-size:15px;max-width:48%;box-shadow:inset 0 0 0 1px var(--line)}.amd svg{transform:rotate(90deg);opacity:.6;flex:none}.amd.on{box-shadow:inset 0 0 0 2px var(--c,var(--acc))}.amd .dot{flex:none}
+.amd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-p=agenda] .cal{border-radius:24px;padding:12px 10px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.noche .amd{background:rgba(255,255,255,.07)}
+.amd span{min-width:0;overflow:hidden;text-overflow:ellipsis}

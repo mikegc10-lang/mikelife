@@ -3,7 +3,7 @@
 App personal para el teléfono: tiempo, proyectos, relaciones, dinero y diario en un solo lugar.
 
 - **En línea:** https://mikegc10-lang.github.io/mikelife/
-- **Versión actual:** 34 (28 de diciembre de 2026)
+- **Versión actual:** 36 (28 de diciembre de 2026)
 - Se instala desde Safari con *Compartir → Agregar a pantalla de inicio*.
 - Funciona sin internet. Todo se guarda en el teléfono y se copia a Supabase cuando inicias sesión.
 
@@ -16,14 +16,14 @@ La barra de abajo tiene tres pestañas: **Agenda · Captura · Proyectos**. La a
 ### Agenda
 
 **Vista del mes (lo primero que ves)**
-- Título del mes con el botón de día/noche y las flechas para cambiar de mes.
-- Debajo del título va la frase del día, con su autor.
-- El calendario solo marca **hitos**, no las actividades del día:
+- Arriba, el mes en grande y, a la derecha, el botón de día/noche y las flechas ‹ ›.
+- Debajo, la frase del día completa, a todo lo ancho, con su autor.
+- Dos botones de filtro: **Clasificación** a la izquierda y **Proyecto** a la derecha. Cada uno abre una lista; "Todas" o "Todos" quita el filtro.
+- El calendario va en un recuadro y solo marca **hitos**:
   - ◆ **Entrega:** la fecha de entrega de un proyecto.
   - ○ **Meta:** el día de la última actividad con fecha de cada meta.
   - ▬ **Evaluación:** pendientes de tipo *Evaluación o entrega*, o con palabras como examen, presentación o entrega.
-- Debajo del calendario hay dos filas de filtros, sin "Todo": **clasificaciones** y **proyectos**. Si tocas un filtro otra vez, se quita.
-- Tocar un día abre la vista del día.
+- Tocar un día abre la vista del día. Abajo sigue la lista de lo que viene.
 
 **Vista del día**
 - "‹ Mes" para regresar, el día como título, botón de tamaño (zoom) y botón de día/noche.
