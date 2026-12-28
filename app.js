@@ -67,6 +67,10 @@ const aj=()=>({turno:'22:30',descanso:'20:00',viaje:'21:00',...(uno('ajustes')||
 const diaTipo=f=>uno('dia-'+f)?.tipo||'turno',diaHora=f=>uno('dia-'+f)?.hora||aj()[diaTipo(f)];
 const DT={turno:'Turno',descanso:'Descanso',viaje:'Viaje'};
 
+/* ---------- Actividades de varios días: "Revisar X proyecto · día 1/3" ---------- */
+const RXD=/\s*(?:,\s*)?\b(?:por|durante)\s+(\d+|dos|tres|cuatro|cinco|seis|siete)\s+d[ií]as?\b/i,NUMS={dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7};
+const multiD=t=>{const m=(t.t||t.n||'').match(RXD),n=+t.dias||(m?(+m[1]||NUMS[m[1].toLowerCase()]):0);return n>1?{n,k:Math.min(n,+t.diaK||1),base:(t.t||t.n||'').replace(RXD,'').trim()}:null};
+const nomMD=(t,p)=>{const m=multiD(t);return m?`${m.base}${p?' · '+p.n:''} · día ${m.k}/${m.n}`:t.t};
 /* ---------- Fechas que se repiten ---------- */
 function sigue(f,rep,dia){
   if(rep==='semanal')return mas(f,7);if(rep==='catorcenal')return mas(f,14);
@@ -88,7 +92,7 @@ function pendientes(){
   for(const c of todos('cuenta'))if(c.tipo==='credito'&&c.saldo>0&&(c.diaPago||c.planP?.m)){const f=c.diaPago?diaPago(c):c.planP.f<t0?t0:c.planP.f,m=montoC(c,f);if(m===0)continue;
     o.push({ref:'card:'+c.id,n:'Pagar '+c.n,area:'dinero',areas:['dinero'],tipo:'pago',date:f,amount:m,am2:c.pago?Math.min(+c.pago,+c.saldo):'',repeat:c.diaPago?'mensual':'',dia:+c.diaPago||0,imp:true,snooze:c.snooze,pos:c.pos})}
   for(const p of todos('proyecto'))if(p.status==='activo'){const ts=(p.tasks||[]).filter(t=>!t.done);
-    for(const t of ts)if(t.date&&dif(t0,t.date)<=14)o.push({ref:'tar:'+p.id+':'+t.id,n:t.t,sub:p.n,area:'proyectos',areas:['proyectos'],tipo:'paso',date:t.date<t0?t0:t.date,atr:t.date<t0,min:t.min,quien:t.quien,hora:t.date===t0?t.hora:''});
+    for(const t of ts)if(t.date&&dif(t0,t.date)<=14)o.push({ref:'tar:'+p.id+':'+t.id,n:nomMD(t,p),sub:p.n,area:'proyectos',areas:['proyectos'],tipo:'paso',date:t.date<t0?t0:t.date,atr:t.date<t0,min:t.min,quien:t.quien,hora:t.date===t0?t.hora:''});
     if(p.due)o.push({ref:'proy:'+p.id,n:ts[0]?ts[0].t:p.n,sub:p.n,area:'proyectos',areas:['proyectos'],tipo:'entrega',date:p.due,imp:p.imp,entrega:'Entrega: '+p.n,snooze:p.snooze,pos:p.pos})}
   if(typeof socialP==='function')o.push(...socialP());
   const km=+aj().km||0;

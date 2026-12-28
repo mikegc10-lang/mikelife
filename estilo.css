@@ -539,3 +539,21 @@ body[data-p=proyectos] .pjf .chip{background:rgba(255,255,255,.08);color:#E9DFFF
 .avf{position:absolute;right:0;width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);color:var(--c);font-style:normal}
 .avm{display:flex;gap:4px;padding-right:26px;font-size:11px;color:#8E84A3}.avm span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.avm .va{color:#F1EAFF;font-weight:600}
 .pdh b{white-space:nowrap}
+/* v33 — horario de actividades */
+.hor{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:18px;background:var(--soft)}
+.hif{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hif label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500}
+.hif input{width:100%;box-sizing:border-box;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg,#fff);color:inherit;font-size:18px;padding:0 10px;text-align:center}
+.hdu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hdu button{min-height:46px;border-radius:14px;background:var(--bg,#fff);color:var(--ink);font-weight:600;font-size:15px}.hdu .on{background:var(--acc);color:#fff}
+.hmn{display:flex;align-items:center;gap:10px}.hmn span{font-size:14px;font-weight:500}.hmn input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg,#fff);color:inherit;font-size:18px;text-align:center}.hmn small{font-size:13px;opacity:.7}
+.akt{margin-top:4px}
+.noche .hif input,.noche .hdu button,.noche .hmn input{background:rgba(255,255,255,.08)}
+/* v33 — fueguitos de Mi Diario: se encienden de izquierda a derecha */
+.pjc.fu button{position:relative;overflow:visible}.pjc.fu button:not(.lit) .fx{filter:grayscale(1) brightness(.85);opacity:.4}.pjc.fu button:not(.lit) .fx *{animation-play-state:paused}
+.pjc.fu button.lit{background:rgba(27,20,38,.14)}.pjc.fu button.on{background:#1B1426}
+.pjc.fu .ign .fx{animation:enc .55s cubic-bezier(.2,.9,.3,1.4) both;animation-delay:calc(var(--i)*110ms)}
+@keyframes enc{0%{transform:scale(.2) translateY(6px);opacity:0;filter:brightness(2.4)}60%{transform:scale(1.25);opacity:1;filter:brightness(1.6)}100%{transform:none;filter:none}}
+.rayo{position:absolute;left:50%;top:-30px;width:16px;height:28px;margin-left:-8px;filter:drop-shadow(0 0 4px #7DF9FF);pointer-events:none}
+.rayo.cae{animation:cae .5s cubic-bezier(.5,0,.75,0) both;animation-delay:.62s}
+@keyframes cae{0%{transform:translateY(-34px) scaleY(.4);opacity:0}70%{opacity:1}85%{transform:translateY(4px) scaleY(1.1)}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pjc.fu .ign .fx,.rayo.cae{animation:none}}
+.pjc.fu button.on{background:rgba(27,20,38,.14);box-shadow:inset 0 0 0 2px rgba(27,20,38,.35)}

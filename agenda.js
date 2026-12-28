@@ -7,13 +7,13 @@ const aMin=h=>{if(!h)return null;const[a,b]=h.split(':').map(Number);return a*60
 const h12=h=>{const m=aMin(h),a=Math.floor(m/60);return `${a%12||12}:${p2(m%60)} ${a<12?'a. m.':'p. m.'}`};
 const metaDe=f=>{const m=(aj().meta||{})[f];if(m&&uno(m)?.status==='activo')return m;const c={};for(const{p,t}of pasosDe(f))if(!t.done)c[p.id]=(c[p.id]||0)+1;return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''};
 function bloques(f){ // todo lo que tiene hora ese día
-  const o=[];for(const p of todos('proyecto'))for(const t of p.tasks||[])if(t.hora&&t.date===f)o.push({k:'tar',id:p.id+':'+t.id,n:t.t,sub:p.n,h:t.hora,min:+t.min||30,done:t.done,c:t.color||clsDe(t.cls||clsP(p)).c,cls:t.cls||clsP(p)});
+  const o=[];for(const p of todos('proyecto'))for(const t of p.tasks||[])if(t.hora&&t.date===f)o.push({k:'tar',id:p.id+':'+t.id,n:nomMD(t),sub:p.n,h:t.hora,min:+t.min||30,done:t.done,c:t.color||clsDe(t.cls||clsP(p)).c,cls:t.cls||clsP(p)});
   for(const p of todos('pend'))if(p.hora&&!p.done&&(p.date===f||(!p.date&&f===hoy())))o.push({k:'pend',id:p.id,n:p.n,sub:clsDe(clsI(p)).n,h:p.hora,min:+p.min||15,c:colI(p),cls:clsI(p)});
   return o.sort((a,b)=>a.h.localeCompare(b.h));
 }
 function temas(f){ // lo de hoy sin hora, primero la meta
-  const m=metaDe(f),o=pasosDe(f).filter(x=>!x.t.hora&&!x.t.done).map(({p,t})=>({id:p.id+':'+t.id,n:t.t,p,t,min:+t.min||20}));
-  const mp=uno(m);if(mp)for(const t of mp.tasks)if(!t.done&&!t.hora&&!o.some(x=>x.t.id===t.id&&x.p.id===m)&&o.filter(x=>x.p.id===m).length<5)o.push({id:m+':'+t.id,n:t.t,p:mp,t,min:+t.min||20,sig:1});
+  const m=metaDe(f),o=pasosDe(f).filter(x=>!x.t.hora&&!x.t.done).map(({p,t})=>({id:p.id+':'+t.id,n:nomMD(t),p,t,min:+t.min||20}));
+  const mp=uno(m);if(mp)for(const t of mp.tasks)if(!t.done&&!t.hora&&!o.some(x=>x.t.id===t.id&&x.p.id===m)&&o.filter(x=>x.p.id===m).length<5)o.push({id:m+':'+t.id,n:nomMD(t),p:mp,t,min:+t.min||20,sig:1});
   for(const p of todos('pend'))if(!p.done&&!p.hora&&p.date===f&&p.tipo==='tarea')o.push({id:'pend:'+p.id,n:p.n,pend:p,min:15});
   return o.sort((a,b)=>(b.p?.id===m)-(a.p?.id===m)||(a.sig||0)-(b.sig||0));
 }
@@ -88,7 +88,7 @@ G.miDia=d=>{const f=d.d,ds=Array.from({length:28},(_,i)=>mas(hoy(),i)),sel=new S
    $$('[data-dd]',dlg).forEach(b=>b.onclick=()=>{const x=b.dataset.dd;sel.has(x)?sel.size>1&&sel.delete(x):sel.add(x);p1()});
    $('[data-ap]',dlg).onclick=()=>{const c=uno(ac);if(!c)return;for(const x of sel)aplicaCfg(c,x);dlg.close();toast(`Listo: ${c.n} en ${sel.size} ${sel.size===1?'día':'días'}`);pinta()};
    $('[data-qr]',dlg).onclick=()=>{for(const x of sel)quitaRut(x);toast('Quité las rutinas de esos días');pinta();p1()}};
-  const nueva=t=>t==='rut'?{t,n:'',tipo:'descanso',color:CFC[cf().length%CFC.length],ini:'09:00',fin:'21:00',confs:[],items:[],proys:[]}:t==='conf'?{t,n:'',items:[]}:{t,n:'',color:'',cls:'salud',pid:'',modo:'dur',min:30,ini:'',fin:''};
+  const nueva=t=>t==='rut'?{t,n:'',tipo:'descanso',color:CFC[cf().length%CFC.length],ini:'09:00',fin:'21:00',confs:[],items:[],proys:[]}:t==='conf'?{t,n:'',items:[]}:{t,n:'',ak:'sen',color:'',cls:'salud',pid:'',modo:'dur',min:30,ini:'',fin:''};
   /* página 2: Rutinas · Configuraciones · Actividades */
   const p2=()=>{const g=$('#pg2',dlg);
    if(!ed){const acts=todos('actividad').sort((a,b)=>prio(a.cls)-prio(b.cls)||a.n.localeCompare(b.n)),cs=todos('conjunto'),T={rut:'Rutinas',conf:'Configuraciones',act:'Actividades'};
@@ -99,15 +99,17 @@ G.miDia=d=>{const f=d.d,ds=Array.from({length:28},(_,i)=>mas(hoy(),i)),sel=new S
      <p class="xs">${{rut:'Una rutina junta configuraciones dentro de un horario, por ejemplo Trabajo de 10 a 22.',conf:'Una configuración es un conjunto de actividades con su tiempo esperado.',act:'Cada actividad tiene nombre, color, clasificación y horario o duración.'}[sec]}</p>
      <div class="cfl">${L[sec]}</div><button class="btn p" data-nv style="width:100%">${ic('mas','currentColor',18)}${{rut:'Nueva rutina',conf:'Nueva configuración',act:'Nueva actividad'}[sec]}</button>`;
     $$('[data-sec]',dlg).forEach(b=>b.onclick=()=>{sec=b.dataset.sec;p2()});$('[data-nv]',dlg).onclick=()=>{ed=nueva(sec);ei=-1;p2();dlg.scrollTo({top:0})};
-    $$('[data-ed]',dlg).forEach(b=>b.onclick=()=>{const[t,id]=b.dataset.ed.split(':');ed={t,...JSON.parse(JSON.stringify(uno(id)))};ei=-1;p2();dlg.scrollTo({top:0})});return}
+    $$('[data-ed]',dlg).forEach(b=>b.onclick=()=>{const[t,id]=b.dataset.ed.split(':');ed={t,...JSON.parse(JSON.stringify(uno(id)))};if(t==='act'&&!ed.ak)ed.ak=ed.pid||ed.color?'pro':'sen';ei=-1;p2();dlg.scrollTo({top:0})});return}
    const t=ed.t,pys=todos('proyecto').filter(p=>p.status!=='hecho'),T2={rut:'rutina',conf:'configuración',act:'actividad'}[t];
    const sw=(k,v,lista)=>`<div class="cco">${lista.map(c=>`<button data-${k}="${c}" style="background:${c||clsDe(ed.cls||'logistica').c}" class="${(v||'')===(c||'')?'on':''}" aria-label="${c?'Color':'Color de su clasificación'}" aria-pressed="${(v||'')===(c||'')}">${c?'':'A'}</button>`).join('')}</div>`;
    let body='';
-   if(t==='act')body=`<div class="lb">Color</div>${sw('co',ed.color,['',...COLS])}
+   if(t==='act'){const pro=ed.ak==='pro';body=`<div class="seg akt">${[['sen','Sencilla'],['pro','De proyecto']].map(([k,l])=>`<button data-ak="${k}" class="${(ed.ak||'sen')===k?'on':''}" aria-pressed="${(ed.ak||'sen')===k}">${l}</button>`).join('')}</div>
+     ${pro?`<div class="lb">Color</div>${sw('co',ed.color,['',...COLS])}`:''}
      <div class="lb">Clasificación</div><div class="cl5">${clsOrden().map((x,i)=>`<button data-cl="${x.k}" class="${ed.cls===x.k?'on':''}" aria-pressed="${ed.cls===x.k}" style="--c:${x.c}"><b>${i+1}</b>${x.n}</button>`).join('')}</div>
-     <label class="lb" for="ap">¿Pertenece a algún proyecto?</label><select class="cin" id="ap"><option value="">No</option>${pys.map(p=>`<option value="${p.id}" ${ed.pid===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select>
-     <div class="lb">Horario</div><div class="seg"><button data-md="dur" class="${ed.modo!=='hor'?'on':''}">Cuánto tarda</button><button data-md="hor" class="${ed.modo==='hor'?'on':''}">Inicio y fin</button></div>
-     ${ed.modo==='hor'?`<div class="ehr"><label><span>Inicio</span><input type="time" id="ai" value="${ed.ini||''}"></label><label><span>Fin</span><input type="time" id="af" value="${ed.fin||''}"></label></div>`:`<div class="ehr"><label><span>Minutos</span><input type="number" min="5" step="5" id="am" value="${+ed.min||30}"></label></div>`}`;
+     ${pro?`<label class="lb" for="ap">¿De qué proyecto es?</label><select class="cin" id="ap"><option value="">Ninguno</option>${pys.map(p=>`<option value="${p.id}" ${ed.pid===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select>`:''}
+     <div class="lb">Horario</div><div class="hor"><div class="seg"><button data-md="dur" class="${ed.modo!=='hor'?'on':''}" aria-pressed="${ed.modo!=='hor'}">Cuánto tarda</button><button data-md="hor" class="${ed.modo==='hor'?'on':''}" aria-pressed="${ed.modo==='hor'}">Inicio y fin</button></div>
+     ${ed.modo==='hor'?`<div class="hif"><label><span>Inicio</span><input type="time" id="ai" value="${ed.ini||''}"></label><label><span>Fin</span><input type="time" id="af" value="${ed.fin||''}"></label></div>${ed.ini&&ed.fin?`<p class="xs">Dura ${mm(durA(ed))}</p>`:''}`
+      :`<div class="hdu">${[5,10,15,30,45,60,90].map(n=>`<button data-mn="${n}" class="${+ed.min===n?'on':''}" aria-pressed="${+ed.min===n}">${n<60?n+'′':n/60+' h'+(n%60?'':'')}</button>`).join('')}</div><label class="hmn"><span>Otro</span><input type="number" min="5" step="5" id="am" value="${+ed.min||30}" inputmode="numeric"><small>minutos</small></label>`}</div>`}
    if(t==='conf'){const its=confItems(ed),acts=todos('actividad');body=`<div class="lb">Actividades, en orden</div><ol class="cia">${its.map((x,i)=>`<li><i class="cdot" style="background:${colI(x)}"></i><span class="nn">${esc(x.n)}<small>${x.ini&&x.fin?h12(x.ini)+'–'+h12(x.fin):mm(durA(x))}${x.pid&&uno(x.pid)?' · '+esc(uno(x.pid).n):''}</small></span><button class="ib" data-up="${i}" aria-label="Subir" ${i?'':'disabled'}>↑</button><button class="ib" data-rm="${i}" aria-label="Quitar ${esc(x.n)}">×</button></li>`).join('')||'<li class="xs">Elige actividades abajo</li>'}</ol>
      <div class="tes"><span>Tiempo esperado</span><b>${mm(suma(its,durA))}</b></div>
      <div class="lb">Agregar actividad</div><div class="ch3">${acts.map(x=>`<button data-aa="${x.id}" style="--c:${colI(x)}"><i class="cdot" style="background:${colI(x)}"></i>${esc(x.n)}</button>`).join('')}<button data-ana>${ic('mas','currentColor',14)}Nueva actividad</button></div>`}
@@ -124,7 +126,7 @@ G.miDia=d=>{const f=d.d,ds=Array.from({length:28},(_,i)=>mas(hoy(),i)),sel=new S
    const lee=()=>{ed.n=$('#cn',dlg).value;if($('#ap',dlg))ed.pid=$('#ap',dlg).value;if($('#ai',dlg)){ed.ini=$('#ai',dlg).value;ed.fin=$('#af',dlg).value}if($('#am',dlg))ed.min=+$('#am',dlg).value||15;if($('#ri',dlg)){ed.ini=$('#ri',dlg).value||'09:00';ed.fin=$('#rf',dlg).value||'21:00'}};
    const on=(sel,fn)=>$$(sel,dlg).forEach(b=>b.onclick=()=>{lee();fn(b);p2()});
    $('[data-vl]',dlg).onclick=()=>{ed=null;p2()};
-   on('[data-co]',b=>ed.color=b.dataset.co);on('[data-cl]',b=>ed.cls=b.dataset.cl);on('[data-md]',b=>{ed.modo=b.dataset.md;if(ed.modo==='dur'){ed.ini='';ed.fin=''}});
+   on('[data-co]',b=>ed.color=b.dataset.co);on('[data-ak]',b=>{ed.ak=b.dataset.ak;if(ed.ak==='sen'){ed.pid='';ed.color=''}});on('[data-mn]',b=>{ed.min=+b.dataset.mn;const i=$('#am',dlg);if(i)i.value=ed.min});on('[data-cl]',b=>ed.cls=b.dataset.cl);on('[data-md]',b=>{ed.modo=b.dataset.md;if(ed.modo==='dur'){ed.ini='';ed.fin=''}});
    on('[data-tp]',b=>ed.tipo=b.dataset.tp);on('[data-ico]',b=>ed.ico=ed.ico===b.dataset.ico?'':b.dataset.ico);
    on('[data-ws]',b=>{const v=new Set(ed.dias||[]),k=+b.dataset.ws;v.has(k)?v.delete(k):v.add(k);ed.dias=[...v].sort()});
    on('[data-rc]',b=>{const v=ed.confs||[],k=b.dataset.rc;ed.confs=v.includes(k)?v.filter(x=>x!==k):[...v,k]});

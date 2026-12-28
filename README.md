@@ -3,7 +3,7 @@
 App personal para el teléfono: tiempo, proyectos, relaciones, dinero y diario en un solo lugar.
 
 - **En línea:** https://mikegc10-lang.github.io/mikelife/
-- **Versión actual:** 32 (27 de diciembre de 2026)
+- **Versión actual:** 34 (28 de diciembre de 2026)
 - Se instala desde Safari con *Compartir → Agregar a pantalla de inicio*.
 - Funciona sin internet. Todo se guarda en el teléfono y se copia a Supabase cuando inicias sesión.
 
@@ -40,7 +40,7 @@ La barra de abajo tiene tres pestañas: **Agenda · Captura · Proyectos**. La a
 **Mi día (hoja con dos páginas)**
 1. **Tus días:** eliges una rutina y tocas los días del calendario en que la haces. Un día puede tener varias rutinas, y "Quitar rutinas" las limpia.
 2. **Arma tus días:** tiene tres secciones.
-   - **Actividades:** nombre, color, clasificación, si pertenece a un proyecto, y horario (*cuánto tarda* o *inicio y fin*).
+   - **Actividades:** hay dos tipos. *Sencilla*: nombre, clasificación y horario. *De proyecto*: además, color y el proyecto al que pertenece. El horario es *cuánto tarda* (botones de 5 a 90 min o un número) o *inicio y fin*, en dos cajas separadas.
    - **Configuraciones:** un conjunto de actividades en orden, con su tiempo esperado (por ejemplo, Mañana = 35 min).
    - **Rutinas:** una o más configuraciones dentro de un horario (por ejemplo, Trabajo de 10 a 22). Muestra la hora de cada actividad, avisa si no cabe en el horario, y tiene tipo de día, color, ícono y repetición semanal (se pone sola en las próximas 4 semanas).
 
@@ -49,18 +49,17 @@ La barra de abajo tiene tres pestañas: **Agenda · Captura · Proyectos**. La a
 ### Captura
 
 - Tarjetas para anotar rápido: Recordar, Diario, Dinero, Sueño, Vi a alguien, Aboné, Gasolina y **Frase del día** (con autor, fuente y una idea para hoy).
-- Desde las 6 p.m. aparece **Cierra tu día**, con 4 pasos:
+- Desde las 6 p.m. aparece **Cierra tu día**, con 3 pasos. Cada paso avanza solo cuando terminas:
   1. Lo de hoy: marcar lo hecho o pasarlo a mañana. Cada actividad dice de qué proyecto es.
-  2. Lo que no anotaste.
-  3. Dinero de hoy.
-  4. Diario con chequeo.
+  2. Dinero de hoy: al marcar "Ya está todo" pasa al diario.
+  3. Diario con chequeo: al contestar una pregunta baja a la siguiente.
 
 ### Proyectos
 
-1. **Mi Diario** en una tarjeta delgada, con los fueguitos del día y el botón para cerrar el día.
+1. **Mi Diario** en una tarjeta delgada, con el botón para cerrar el día. Los fueguitos van del 1 a la izquierda al 5 a la derecha: al elegir uno se encienden en orden hasta ese, todos con el color de esa intensidad, y en el 5 cae un rayo sobre la flama.
 2. Un rectángulo dividido en dos: **Proyectos** a la izquierda y **De siempre** a la derecha (Amigos, Auto y Análisis del diario).
 3. **Tus proyectos:**
-   - Agrupados por clasificación en orden de prioridad, con un filtro por clasificación.
+   - Todos los proyectos, agrupados por clasificación en orden de prioridad.
    - "Ordenar", o mantener presionado un proyecto, permite cambiar su orden dentro de su grupo.
 4. **Tus pasos · Avances:** cada proyecto muestra un camino dividido por metas que se llena con tu avance, el % grande y un marcador en la meta donde vas.
 
@@ -68,6 +67,8 @@ La barra de abajo tiene tres pestañas: **Agenda · Captura · Proyectos**. La a
 - Arriba, *Abrir [app]* y *Editar* en la misma línea.
 - Después: datos, **misión** y el **trayecto de metas**. Las metas se pliegan o se abren, y la app recuerda cómo las dejaste.
 - **Nueva meta:** *Guardar* o *Planear con Claude*. Claude propone actividades y tú autorizas cuáles se agregan y se programan.
+
+**Actividades de varios días:** si un paso dice "por 3 días" (o tiene `dias`), se muestra como *Revisar X · Proyecto · día 1/3*. Al marcarlo hecho pasa al día 2 de mañana, y solo se cierra en el último día.
 
 **Amigos:** burbujas con foto, apodo o iniciales. El aro de color indica qué tan alejados están. Al tocar una burbuja se abre su perfil.
 
